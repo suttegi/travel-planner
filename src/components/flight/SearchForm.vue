@@ -99,11 +99,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import dayjs, { type Dayjs } from 'dayjs';
-import { getCalendarPrices } from '@/actions/flight';
+import { useCalendarPrices } from '@/composables/useCalendarPrices';
 import { useFlightStore } from '@/store/flight';
 import type { PassengerCountKey } from '@/types/flight';
 import AutocompleteInput from './AutocompleteInput.vue';
@@ -146,24 +146,12 @@ const oneWay = computed({
 
 const isPast = (d: Dayjs) => d.isBefore(dayjs(), 'day');
 
-const prices = ref<Record<string, number>>({});
+const { isCheap, load: loadPrices } = useCalendarPrices();
 
-const onOpen = async (open: boolean) => {
+const onOpen = (open: boolean) => {
   const { from, to } = store.searchForm;
-  if (!open || !from.code || !to.code) return;
-  try {
-    prices.value = (await getCalendarPrices(from.code, to.code)).data;
-  } catch {
-    prices.value = {};
-  }
+  if (open && from.code && to.code) void loadPrices(from.code, to.code);
 };
-
-const cheapDates = computed(() => {
-  const sorted = Object.entries(prices.value).sort(([, a], [, b]) => a - b);
-  return new Set(sorted.slice(0, Math.ceil(sorted.length * 0.2)).map(([day]) => day));
-});
-
-const isCheap = (d: Dayjs) => cheapDates.value.has(d.format('YYYY-MM-DD'));
 
 const onSearch = async () => {
   if (await store.search()) await router.push('/search-results');

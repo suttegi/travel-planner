@@ -2,6 +2,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia';
 import { isAxiosError } from 'axios';
 import type { RegisterPayload, Role, User } from '@/types/auth';
 import { getMe, login, register } from '@/actions/auth';
+import { getErrorMessage } from '@/actions/api';
 
 interface AuthState {
   token: string | null;
@@ -9,11 +10,6 @@ interface AuthState {
   loading: boolean;
   error: string | null;
 }
-
-const errorMessage = (error: unknown) =>
-  isAxiosError<{ message?: string }>(error)
-    ? (error.response?.data?.message ?? 'Сервер недоступен')
-    : 'Что-то пошло не так';
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -44,7 +40,7 @@ export const useAuthStore = defineStore('auth', {
         this.setSession(data.token, data.user);
         return true;
       } catch (error) {
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
         return false;
       } finally {
         this.loading = false;
@@ -59,7 +55,7 @@ export const useAuthStore = defineStore('auth', {
         this.setSession(data.token, data.user);
         return true;
       } catch (error) {
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
         return false;
       } finally {
         this.loading = false;

@@ -9,7 +9,7 @@
     :filter-option="false"
     :not-found-content="loading ? undefined : 'Ничего не найдено'"
     :loading="loading"
-    @search="onSearch"
+    @search="search"
     @change="onChange"
   >
     <template #suffixIcon>
@@ -31,25 +31,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed } from 'vue';
 import type { SelectValue } from 'ant-design-vue/es/select';
 import fromIcon from '@/assets/icons/search-from.svg';
 import toIcon from '@/assets/icons/search-to.svg';
-import { autocomplete } from '@/actions/flight';
+import { useAutocomplete } from '@/composables/useAutocomplete';
 import type { Location } from '@/types/flight';
 
 const props = defineProps<{ type: 'from' | 'to'; modelValue: Location }>();
 const emit = defineEmits<{ 'update:modelValue': [value: Location] }>();
 
-const popularCities: Location[] = [
-  { code: 'ALA', name: 'Алматы', country: 'Казахстан' },
-  { code: 'NQZ', name: 'Астана', country: 'Казахстан' },
-  { code: 'CIT', name: 'Шымкент', country: 'Казахстан' },
-];
+const { items, loading, search } = useAutocomplete();
 
 const label = computed(() => (props.type === 'from' ? 'Откуда' : 'Куда'));
-const items = ref<Location[]>(popularCities);
-const loading = ref(false);
 
 const options = computed(() => {
   const list = [...items.value];
@@ -58,29 +52,6 @@ const options = computed(() => {
   }
   return list.map((i) => ({ value: i.code ?? '', label: i.name ?? '', country: i.country }));
 });
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-onBeforeUnmount(() => clearTimeout(timer));
-
-const fetchItems = async (q: string) => {
-  if (q.length < 2) {
-    items.value = popularCities;
-    return;
-  }
-  loading.value = true;
-  try {
-    items.value = (await autocomplete(q)).data;
-  } catch {
-    items.value = [];
-  } finally {
-    loading.value = false;
-  }
-};
-
-const onSearch = (q: string) => {
-  clearTimeout(timer);
-  timer = setTimeout(() => void fetchItems(q.trim()), 300);
-};
 
 const onChange = (code: SelectValue) => {
   const item = [...items.value, props.modelValue].find((i) => i.code === code);

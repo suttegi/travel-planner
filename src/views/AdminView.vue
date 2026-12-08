@@ -71,17 +71,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import dayjs from 'dayjs';
-import { isAxiosError } from 'axios';
 import type { TableColumnsType } from 'ant-design-vue';
 import { getAllBookings, getUsers } from '@/actions/admin';
+import { useAsync } from '@/composables/useAsync';
 import type { AdminBooking, AdminUser } from '@/types/auth';
 
-const users = ref<AdminUser[]>([]);
-const bookings = ref<AdminBooking[]>([]);
-const loading = ref(false);
-const error = ref<string | null>(null);
+const { data, loading, error, execute } = useAsync(
+  async () => {
+    const [users, bookings] = await Promise.all([getUsers(), getAllBookings()]);
+    return { users: users.data, bookings: bookings.data };
+  },
+  { users: [] as AdminUser[], bookings: [] as AdminBooking[] },
+);
+
+const users = computed(() => data.value.users);
+const bookings = computed(() => data.value.bookings);
 
 const revenue = computed(() => bookings.value.reduce((sum, b) => sum + b.fare.price, 0));
 
@@ -105,21 +111,7 @@ const bookingColumns: TableColumnsType<AdminBooking> = [
 const routeLabel = (b: AdminBooking) =>
   b.flight.legs.map((l) => `${l.departure.code} → ${l.arrival.code}`).join(', ');
 
-onMounted(async () => {
-  loading.value = true;
-  error.value = null;
-  try {
-    const [usersRes, bookingsRes] = await Promise.all([getUsers(), getAllBookings()]);
-    users.value = usersRes.data;
-    bookings.value = bookingsRes.data;
-  } catch (e) {
-    error.value = isAxiosError<{ message?: string }>(e)
-      ? (e.response?.data?.message ?? 'Сервер недоступен')
-      : 'Что-то пошло не так';
-  } finally {
-    loading.value = false;
-  }
-});
+onMounted(() => void execute());
 </script>
 
 <style scoped>

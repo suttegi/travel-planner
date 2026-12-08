@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import { isAxiosError } from 'axios';
+import { getErrorMessage } from '@/actions/api';
 import { bookFlight, getFares, getFlight, getMyBookings, searchFlights } from '@/actions/flight';
 import type {
   Booking,
@@ -75,12 +75,6 @@ const createPassenger = (type: PassengerType): Passenger => ({
   docExpiry: '',
   gender: 'male',
 });
-
-const errorMessage = (error: unknown) => {
-  if (!isAxiosError<{ message?: string; errors?: string[] }>(error)) return 'Что-то пошло не так';
-  const data = error.response?.data;
-  return data?.errors?.join('\n') ?? data?.message ?? 'Сервер недоступен';
-};
 
 export const useFlightStore = defineStore('flight', {
   state: (): FlightState => ({
@@ -228,7 +222,7 @@ export const useFlightStore = defineStore('flight', {
         return true;
       } catch (error) {
         this.searchResult = [];
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
         return false;
       } finally {
         this.loading = false;
@@ -258,7 +252,7 @@ export const useFlightStore = defineStore('flight', {
           ),
         );
       } catch (error) {
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
       } finally {
         this.loading = false;
       }
@@ -281,7 +275,7 @@ export const useFlightStore = defineStore('flight', {
         this.orderId = data.book_id;
         return true;
       } catch (error) {
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
         return false;
       } finally {
         this.loading = false;
@@ -294,7 +288,7 @@ export const useFlightStore = defineStore('flight', {
       try {
         this.bookings = (await getMyBookings()).data;
       } catch (error) {
-        this.error = errorMessage(error);
+        this.error = getErrorMessage(error);
       } finally {
         this.loading = false;
       }

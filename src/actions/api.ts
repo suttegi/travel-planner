@@ -1,8 +1,14 @@
-import axios, { type AxiosError } from 'axios';
+import axios, { isAxiosError, type AxiosError } from 'axios';
 import type { Router } from 'vue-router';
 import { useAuthStore } from '@/store/auth';
 
 export const api = axios.create({ baseURL: 'http://localhost:3001' });
+
+export const getErrorMessage = (error: unknown) => {
+  if (!isAxiosError<{ message?: string; errors?: string[] }>(error)) return 'Что-то пошло не так';
+  const data = error.response?.data;
+  return data?.errors?.join('\n') ?? data?.message ?? 'Сервер недоступен';
+};
 
 export const setupInterceptors = (router: Router) => {
   api.interceptors.request.use((config) => {
