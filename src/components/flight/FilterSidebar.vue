@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useFlightStore } from '@/stores/flight';
+import { useFlightStore } from '@/store/flight';
 import type { Filters, SortType } from '@/types/flight';
 
 defineProps<{ airlines: string[] }>();

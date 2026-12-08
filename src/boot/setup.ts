@@ -3,8 +3,8 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import 'dayjs/locale/ru';
 import 'ant-design-vue/dist/reset.css';
-import '@/css/app.scss';
-import { setupInterceptors } from '@/api/http';
+import '@/assets/styles/main.scss';
+import { setupInterceptors } from '@/actions/api';
 
 dayjs.extend(customParseFormat);
 dayjs.locale('ru');

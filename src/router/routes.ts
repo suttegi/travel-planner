@@ -10,39 +10,49 @@ declare module 'vue-router' {
 }
 
 const routes: RouteRecordRaw[] = [
+  { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
   {
-    path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
-    children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'search-results', component: () => import('@/pages/flight/SearchResultPage.vue') },
-      {
-        path: 'booking/:flightId',
-        component: () => import('@/pages/flight/BookPage.vue'),
-        meta: { requiresAuth: true },
-      },
-      {
-        path: 'my-tickets',
-        component: () => import('@/pages/MyTicketsPage.vue'),
-        meta: { requiresAuth: true },
-      },
-      {
-        path: 'admin',
-        component: () => import('@/pages/AdminPage.vue'),
-        meta: { requiresAuth: true, roles: ['admin'] },
-      },
-      {
-        path: 'login',
-        component: () => import('@/pages/LoginPage.vue'),
-        meta: { guestOnly: true },
-      },
-      {
-        path: 'register',
-        component: () => import('@/pages/RegisterPage.vue'),
-        meta: { guestOnly: true },
-      },
-      { path: ':catchAll(.*)*', component: () => import('@/pages/ErrorNotFound.vue') },
-    ],
+    path: '/search-results',
+    name: 'search-results',
+    component: () => import('@/views/SearchResultsView.vue'),
+  },
+  {
+    path: '/booking/:flightId',
+    name: 'booking',
+    component: () => import('@/views/BookingView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/my-tickets',
+    name: 'my-tickets',
+    component: () => import('@/views/MyTicketsView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('@/views/AdminView.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] },
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { guestOnly: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/RegisterView.vue'),
+    meta: { guestOnly: true },
+  },
+
+  // Always leave this as last one,
+  // but you can also remove it
+  {
+    path: '/:catchAll(.*)*',
+    name: 'not-found',
+    component: () => import('@/views/NotFoundView.vue'),
   },
 ];
 

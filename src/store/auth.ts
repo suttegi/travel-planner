@@ -1,7 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
 import { isAxiosError } from 'axios';
 import type { RegisterPayload, Role, User } from '@/types/auth';
-import { getMe, login, register } from '@/api/auth';
+import { getMe, login, register } from '@/actions/auth';
 
 interface AuthState {
   token: string | null;

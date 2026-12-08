@@ -50,7 +50,7 @@
     <a-popover trigger="click" placement="bottomRight">
       <a-input readonly size="large" class="field passengers" :value="passengersLabel">
         <template #prefix>
-          <img src="/assets/icons/search-passengers.svg" alt="" width="20" height="20" />
+          <img src="@/assets/icons/search-passengers.svg" alt="" width="20" height="20" />
         </template>
         <template #suffix><down-outlined class="brand" /></template>
       </a-input>
@@ -103,8 +103,8 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import dayjs, { type Dayjs } from 'dayjs';
-import { getCalendarPrices } from '@/api/flight';
-import { useFlightStore } from '@/stores/flight';
+import { getCalendarPrices } from '@/actions/flight';
+import { useFlightStore } from '@/store/flight';
 import type { PassengerCountKey } from '@/types/flight';
 import AutocompleteInput from './AutocompleteInput.vue';
 

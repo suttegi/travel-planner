@@ -1,4 +1,4 @@
-import { api } from '@/api/http';
+import { api } from '@/actions/api';
 import type {
   Booking,
   Contact,

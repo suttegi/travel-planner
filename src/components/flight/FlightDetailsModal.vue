@@ -8,7 +8,7 @@
           <div v-for="segment in leg.segments" :key="segment.carrier.number">
             <a-flex justify="space-between" align="center" class="carrier">
               <a-flex align="center" gap="small">
-                <a-avatar src="/assets/icons/airline.svg" :alt="segment.carrier.name" />
+                <a-avatar :src="airlineIcon" :alt="segment.carrier.name" />
                 <div>
                   <div class="strong">{{ segment.carrier.name }}</div>
                   <div class="caption muted">{{ segment.duration }}</div>
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import airlineIcon from '@/assets/icons/airline.svg';
 import type { Flight, Passenger } from '@/types/flight';
 
 defineProps<{

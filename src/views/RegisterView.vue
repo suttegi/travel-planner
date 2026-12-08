@@ -34,7 +34,7 @@ import { onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/store/auth';
 
 const auth = useAuthStore();
 const router = useRouter();

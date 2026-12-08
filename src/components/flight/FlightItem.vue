@@ -30,7 +30,7 @@
         <img
           v-for="(segment, sIdx) in leg.segments.slice(0, 2)"
           :key="sIdx"
-          src="/assets/icons/airline.svg"
+          src="@/assets/icons/airline.svg"
           :alt="segment.carrier.name"
           class="logo"
           :style="{ top: `${sIdx * 18}px`, zIndex: 2 - sIdx }"
@@ -42,11 +42,11 @@
           <div class="time">{{ leg.departure.time }}</div>
           <div class="route">
             <a-flex align="center" gap="4" class="duration muted">
-              <img src="/assets/icons/avia_departure.svg" alt="" width="16" height="16" />
+              <img src="@/assets/icons/avia_departure.svg" alt="" width="16" height="16" />
               <div class="duration-text">
                 {{ leg.duration }} в пути, {{ transfersLabel(leg.transfers) }}
               </div>
-              <img src="/assets/icons/avia_arrival.svg" alt="" width="16" height="16" />
+              <img src="@/assets/icons/avia_arrival.svg" alt="" width="16" height="16" />
             </a-flex>
             <div class="route-line" />
             <a-flex justify="space-between" class="codes">

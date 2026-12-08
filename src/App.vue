@@ -1,12 +1,18 @@
 <template>
   <a-config-provider :locale="ruRU" :theme="theme">
-    <router-view />
+    <a-layout class="layout">
+      <app-header />
+      <a-layout-content>
+        <router-view />
+      </a-layout-content>
+    </a-layout>
   </a-config-provider>
 </template>
 
 <script setup lang="ts">
 import ruRU from 'ant-design-vue/es/locale/ru_RU';
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context';
+import AppHeader from '@/components/AppHeader.vue';
 
 const theme: ThemeConfig = {
   token: {
@@ -18,3 +24,10 @@ const theme: ThemeConfig = {
   },
 };
 </script>
+
+<style scoped>
+.layout {
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+</style>

@@ -82,7 +82,7 @@
 import { onMounted, ref } from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 import type { RuleObject } from 'ant-design-vue/es/form';
-import { getCountries } from '@/api/flight';
+import { getCountries } from '@/actions/flight';
 import type { Passenger, PassengerType } from '@/types/flight';
 
 const props = defineProps<{ index: number }>();

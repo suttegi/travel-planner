@@ -1,6 +1,6 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
 import { isAxiosError } from 'axios';
-import { bookFlight, getFares, getFlight, getMyBookings, searchFlights } from '@/api/flight';
+import { bookFlight, getFares, getFlight, getMyBookings, searchFlights } from '@/actions/flight';
 import type {
   Booking,
   Contact,

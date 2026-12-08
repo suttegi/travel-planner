@@ -51,7 +51,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
-import { useFlightStore } from '@/stores/flight';
+import { useFlightStore } from '@/store/flight';
 import type { Booking } from '@/types/flight';
 import FlightItem from '@/components/flight/FlightItem.vue';
 import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';

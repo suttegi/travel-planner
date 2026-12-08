@@ -1,6 +1,6 @@
 import axios, { type AxiosError } from 'axios';
 import type { Router } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/store/auth';
 
 export const api = axios.create({ baseURL: 'http://localhost:3001' });
 

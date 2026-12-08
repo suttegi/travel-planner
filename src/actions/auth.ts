@@ -1,4 +1,4 @@
-import { api } from '@/api/http';
+import { api } from '@/actions/api';
 import type { RegisterPayload, User } from '@/types/auth';
 
 type AuthResponse = { token: string; user: User };

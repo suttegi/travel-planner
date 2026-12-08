@@ -13,7 +13,7 @@
     @change="onChange"
   >
     <template #suffixIcon>
-      <img :src="`/assets/icons/search-${type}.svg`" alt="" width="20" height="20" />
+      <img :src="type === 'from' ? fromIcon : toIcon" alt="" width="20" height="20" />
     </template>
     <template #notFoundContent>
       <a-flex v-if="loading" justify="center"><a-spin size="small" /></a-flex>
@@ -33,7 +33,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import type { SelectValue } from 'ant-design-vue/es/select';
-import { autocomplete } from '@/api/flight';
+import fromIcon from '@/assets/icons/search-from.svg';
+import toIcon from '@/assets/icons/search-to.svg';
+import { autocomplete } from '@/actions/flight';
 import type { Location } from '@/types/flight';
 
 const props = defineProps<{ type: 'from' | 'to'; modelValue: Location }>();

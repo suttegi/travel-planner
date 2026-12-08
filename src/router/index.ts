@@ -6,7 +6,7 @@ import {
   createWebHistory,
 } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/store/auth';
 
 import routes from './routes';
 

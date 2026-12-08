@@ -135,7 +135,7 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message, type FormInstance } from 'ant-design-vue';
-import { useFlightStore } from '@/stores/flight';
+import { useFlightStore } from '@/store/flight';
 import PassengerForm from '@/components/flight/PassengerForm.vue';
 import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';
 

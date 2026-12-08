@@ -75,7 +75,7 @@ import { computed, onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
 import { isAxiosError } from 'axios';
 import type { TableColumnsType } from 'ant-design-vue';
-import { getAllBookings, getUsers } from '@/api/admin';
+import { getAllBookings, getUsers } from '@/actions/admin';
 import type { AdminBooking, AdminUser } from '@/types/auth';
 
 const users = ref<AdminUser[]>([]);

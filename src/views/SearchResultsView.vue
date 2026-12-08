@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useFlightStore } from '@/stores/flight';
+import { useFlightStore } from '@/store/flight';
 import type { Flight } from '@/types/flight';
 import SearchForm from '@/components/flight/SearchForm.vue';
 import FilterSidebar from '@/components/flight/FilterSidebar.vue';
