@@ -6,8 +6,9 @@ export const api = axios.create({ baseURL: 'http://localhost:3001' });
 
 export const getErrorMessage = (error: unknown) => {
   if (!isAxiosError<{ message?: string; errors?: string[] }>(error)) return 'Что-то пошло не так';
-  const data = error.response?.data;
-  return data?.errors?.join('\n') ?? data?.message ?? 'Сервер недоступен';
+  if (!error.response) return 'Сервер недоступен';
+  const { data } = error.response;
+  return data?.errors?.join('\n') ?? data?.message ?? `Ошибка сервера (${error.response.status})`;
 };
 
 export const setupInterceptors = (router: Router) => {

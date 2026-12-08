@@ -141,9 +141,9 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message, type FormInstance } from 'ant-design-vue';
 import { useFlightStore } from '@/store/flight';
+import PassengerForm from '@/components/flight/PassengerForm.vue';
 import { lazy } from '@/components/lazy';
 
-const PassengerForm = lazy(() => import('@/components/flight/PassengerForm.vue'));
 const FlightDetailsModal = lazy(() => import('@/components/flight/FlightDetailsModal.vue'));
 
 const store = useFlightStore();

@@ -1,6 +1,6 @@
 <template>
   <section class="search-hero">
-    <div class="container" style="text-align: center">
+    <div class="container">
       <h1 class="search-hero__title">Авиабилеты по выгодным ценам</h1>
       <div class="search-hero__subtitle">Найдите и забронируйте перелёт за пару минут</div>
       <search-form />

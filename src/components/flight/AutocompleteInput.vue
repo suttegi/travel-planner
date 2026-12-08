@@ -7,6 +7,7 @@
     :placeholder="label"
     :options="options"
     :filter-option="false"
+    :dropdown-match-select-width="280"
     :not-found-content="loading ? undefined : 'Ничего не найдено'"
     :loading="loading"
     @search="search"
