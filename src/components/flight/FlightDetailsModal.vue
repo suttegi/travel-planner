@@ -1,92 +1,79 @@
 <template>
-  <q-dialog v-model="model">
-    <q-card v-if="flight" class="details q-pa-md">
-      <q-card-section class="row items-center justify-between q-pb-none">
-        <div class="text-h5 text-weight-bold">Детали перелёта</div>
-        <q-btn v-close-popup icon="close" flat round dense />
-      </q-card-section>
-
-      <q-card-section class="scroll" style="max-height: 70vh">
-        <div v-for="(leg, idx) in flight.legs" :key="idx" class="q-mb-xl">
-          <div class="text-h6 text-weight-bold q-mb-md">
-            {{ leg.departure.city }} — {{ leg.arrival.city }}
-          </div>
+  <a-modal v-model:open="open" title="Детали перелёта" :width="700" class="details">
+    <template v-if="flight">
+      <div class="body">
+        <div v-for="(leg, idx) in flight.legs" :key="idx" class="leg">
+          <div class="leg-title">{{ leg.departure.city }} — {{ leg.arrival.city }}</div>
 
           <div v-for="segment in leg.segments" :key="segment.carrier.number">
-            <div class="row items-center justify-between q-mb-md">
-              <div class="row items-center q-gutter-x-sm">
-                <div class="carrier-logo flex flex-center">
-                  <img src="/assets/icons/airline.svg" :alt="segment.carrier.name" />
-                </div>
+            <a-flex justify="space-between" align="center" class="carrier">
+              <a-flex align="center" gap="small">
+                <a-avatar src="/assets/icons/airline.svg" :alt="segment.carrier.name" />
                 <div>
-                  <div class="text-weight-bold">{{ segment.carrier.name }}</div>
-                  <div class="text-caption text-grey-6">{{ segment.duration }}</div>
+                  <div class="strong">{{ segment.carrier.name }}</div>
+                  <div class="caption muted">{{ segment.duration }}</div>
                 </div>
-              </div>
-              <div class="flight-number">Рейс {{ segment.carrier.number }}</div>
-            </div>
+              </a-flex>
+              <a-tag color="blue">Рейс {{ segment.carrier.number }}</a-tag>
+            </a-flex>
 
-            <div
-              v-for="point in [segment.departure, segment.arrival]"
-              :key="point.code"
-              class="row q-mt-md"
-            >
-              <div class="q-mr-lg" style="width: 60px">
-                <div class="text-h6 text-weight-bold">{{ point.time }}</div>
-                <div class="text-caption text-grey-6">{{ point.date }}</div>
-              </div>
-              <div class="col">
-                <div class="text-weight-bold">{{ point.city }}</div>
-                <div class="text-caption text-grey-6">{{ point.airport }}, {{ point.code }}</div>
-              </div>
-            </div>
+            <a-timeline class="timeline">
+              <a-timeline-item
+                v-for="point in [segment.departure, segment.arrival]"
+                :key="point.code"
+                color="green"
+              >
+                <a-flex gap="middle">
+                  <div class="point-time">
+                    <div class="strong">{{ point.time }}</div>
+                    <div class="caption muted">{{ point.date }}</div>
+                  </div>
+                  <div>
+                    <div class="strong">{{ point.city }}</div>
+                    <div class="caption muted">{{ point.airport }}, {{ point.code }}</div>
+                  </div>
+                </a-flex>
+              </a-timeline-item>
+            </a-timeline>
 
-            <div v-if="segment.layover" class="layover q-my-lg q-pa-md">
-              <div class="text-weight-bold">Пересадка в городе {{ segment.arrival.city }}</div>
-              <div class="text-grey-7 q-mt-xs">{{ segment.layover }}</div>
-            </div>
+            <a-alert
+              v-if="segment.layover"
+              type="info"
+              :message="`Пересадка в городе ${segment.arrival.city}`"
+              :description="segment.layover"
+              class="layover"
+            />
           </div>
         </div>
-      </q-card-section>
+      </div>
+    </template>
 
-      <template v-if="!hidePrice">
-        <q-separator />
-
-        <q-card-section class="row items-center justify-between">
-          <div class="row items-baseline q-gutter-x-sm">
-            <div class="text-h5 text-weight-bold">
-              Итого:
-              <span :class="{ 'text-gradient': flight.oldPrice }"
-                >{{ flight.price.toLocaleString('ru-RU') }} ₸</span
-              >
-            </div>
-            <div v-if="flight.oldPrice" class="text-strike text-grey-6">
-              {{ flight.oldPrice.toLocaleString('ru-RU') }} ₸
-            </div>
-          </div>
-          <q-btn
-            v-if="!hideSelect"
-            v-close-popup
-            unelevated
-            no-caps
-            color="brand"
-            label="Выбрать"
-            class="brand-button text-weight-bold"
-            @click="$emit('select', flight)"
-          />
-        </q-card-section>
-      </template>
-      <template v-else-if="passengers?.length">
-        <q-separator />
-
-        <q-card-section class="row q-gutter-sm">
-          <q-chip v-for="p in passengers" :key="p.docNumber" icon="person" class="passenger">
-            {{ p.lastName }} {{ p.firstName }}
-          </q-chip>
-        </q-card-section>
-      </template>
-    </q-card>
-  </q-dialog>
+    <template #footer>
+      <a-flex v-if="flight && !hidePrice" justify="space-between" align="center">
+        <a-flex align="baseline" gap="small">
+          <span class="total">
+            Итого:
+            <span :class="{ 'text-gradient': flight.oldPrice }"
+              >{{ flight.price.toLocaleString('ru-RU') }} ₸</span
+            >
+          </span>
+          <span v-if="flight.oldPrice" class="strike muted">
+            {{ flight.oldPrice.toLocaleString('ru-RU') }} ₸
+          </span>
+        </a-flex>
+        <a-button v-if="!hideSelect" type="primary" size="large" @click="onSelect(flight)">
+          Выбрать
+        </a-button>
+      </a-flex>
+      <a-flex v-else-if="passengers?.length" wrap="wrap" gap="small">
+        <a-tag v-for="p in passengers" :key="p.docNumber">
+          <template #icon><user-outlined /></template>
+          {{ p.lastName }} {{ p.firstName }}
+        </a-tag>
+      </a-flex>
+      <span v-else />
+    </template>
+  </a-modal>
 </template>
 
 <script setup lang="ts">
@@ -98,45 +85,55 @@ defineProps<{
   hidePrice?: boolean;
   passengers?: Passenger[];
 }>();
-defineEmits<{ select: [flight: Flight] }>();
+const emit = defineEmits<{ select: [flight: Flight] }>();
 
-const model = defineModel<boolean>({ default: false });
+const open = defineModel<boolean>({ default: false });
+
+const onSelect = (flight: Flight) => {
+  open.value = false;
+  emit('select', flight);
+};
 </script>
 
 <style lang="scss" scoped>
-.details {
-  width: 700px;
-  max-width: 90vw;
-  border-radius: 24px;
+.body {
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: 8px;
 }
 
-.carrier-logo {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #eee;
-  border-radius: 50%;
-
-  img {
-    width: 24px;
-    height: 24px;
-  }
+.leg {
+  margin-bottom: 24px;
 }
 
-.flight-number {
-  background: #e3f2fd;
-  color: #1565c0;
-  padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 13px;
+.leg-title {
+  margin-bottom: 16px;
+  font-size: 18px;
   font-weight: 700;
 }
 
-.layover {
-  border-radius: 16px;
-  background: #f5f5f5;
+.carrier {
+  margin-bottom: 16px;
 }
 
-.passenger {
-  background: var(--q-page-bg);
+.strong {
+  font-weight: 700;
+}
+
+.timeline {
+  margin-top: 8px;
+}
+
+.point-time {
+  width: 70px;
+}
+
+.layover {
+  margin-bottom: 16px;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: 700;
 }
 </style>

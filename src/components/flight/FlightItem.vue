@@ -1,93 +1,82 @@
 <template>
-  <q-card
-    flat
-    class="brand-card flight-item q-mb-lg cursor-pointer"
+  <a-card
+    :bordered="false"
+    hoverable
+    class="brand-card flight-item"
     @click="$emit('details', flight)"
   >
-    <q-card-section>
-      <div v-if="!hidePrice && (isCheapest || isFastest || flight.oldPrice)" class="labels row">
-        <div v-if="isCheapest" class="label cheapest">Самый дешёвый</div>
-        <div v-if="isFastest" class="label fastest">Самый быстрый</div>
-        <div v-if="flight.oldPrice" class="label discount">Скидка</div>
-      </div>
+    <a-flex
+      v-if="!hidePrice && (isCheapest || isFastest || flight.oldPrice)"
+      gap="4"
+      class="labels"
+    >
+      <div v-if="isCheapest" class="label cheapest">Самый дешёвый</div>
+      <div v-if="isFastest" class="label fastest">Самый быстрый</div>
+      <div v-if="flight.oldPrice" class="label discount">Скидка</div>
+    </a-flex>
 
-      <div v-if="!hidePrice" class="row items-center justify-between q-mb-lg">
-        <div class="row items-baseline q-gutter-x-sm">
-          <div class="price" :class="{ 'text-gradient': flight.oldPrice }">
-            {{ formatPrice(flight.price) }} ₸
-          </div>
-          <div v-if="flight.oldPrice" class="text-strike text-grey-6">
-            {{ formatPrice(flight.oldPrice) }} ₸
-          </div>
+    <a-flex v-if="!hidePrice" justify="space-between" align="center" class="price-row">
+      <a-flex align="baseline" gap="small">
+        <div class="price" :class="{ 'text-gradient': flight.oldPrice }">
+          {{ formatPrice(flight.price) }} ₸
         </div>
-        <q-btn
-          unelevated
-          no-caps
-          color="brand"
-          label="Выбрать"
-          class="choose-btn"
-          @click.stop="$emit('select', flight)"
+        <div v-if="flight.oldPrice" class="strike muted">{{ formatPrice(flight.oldPrice) }} ₸</div>
+      </a-flex>
+      <a-button type="primary" size="large" @click.stop="$emit('select', flight)">Выбрать</a-button>
+    </a-flex>
+
+    <a-flex v-for="(leg, idx) in flight.legs" :key="idx" :class="{ 'leg-gap': idx > 0 }">
+      <div class="logos">
+        <img
+          v-for="(segment, sIdx) in leg.segments.slice(0, 2)"
+          :key="sIdx"
+          src="/assets/icons/airline.svg"
+          :alt="segment.carrier.name"
+          class="logo"
+          :style="{ top: `${sIdx * 18}px`, zIndex: 2 - sIdx }"
         />
       </div>
 
-      <div
-        v-for="(leg, idx) in flight.legs"
-        :key="idx"
-        class="row no-wrap"
-        :class="{ 'q-mt-lg': idx > 0 }"
-      >
-        <div class="logos q-mr-md">
-          <img
-            v-for="(segment, sIdx) in leg.segments.slice(0, 2)"
-            :key="sIdx"
-            src="/assets/icons/airline.svg"
-            :alt="segment.carrier.name"
-            class="logo"
-            :style="{ top: `${sIdx * 18}px`, zIndex: 2 - sIdx }"
-          />
-        </div>
-
-        <div class="col">
-          <div class="row items-center no-wrap q-my-sm">
-            <div class="time">{{ leg.departure.time }}</div>
-            <div class="col q-px-md">
-              <div class="row items-center no-wrap text-grey-6 duration">
-                <q-icon name="img:/assets/icons/avia_departure.svg" size="16px" />
-                <div class="col text-center ellipsis">
-                  {{ leg.duration }} в пути, {{ transfersLabel(leg.transfers) }}
-                </div>
-                <q-icon name="img:/assets/icons/avia_arrival.svg" size="16px" />
+      <div class="leg">
+        <a-flex align="center" class="leg-main">
+          <div class="time">{{ leg.departure.time }}</div>
+          <div class="route">
+            <a-flex align="center" gap="4" class="duration muted">
+              <img src="/assets/icons/avia_departure.svg" alt="" width="16" height="16" />
+              <div class="duration-text">
+                {{ leg.duration }} в пути, {{ transfersLabel(leg.transfers) }}
               </div>
-              <div class="route-line" />
-              <div class="row justify-between codes">
-                <span>{{ leg.departure.code }}</span>
-                <span v-for="segment in leg.segments" :key="segment.carrier.number">{{
-                  segment.arrival.code
-                }}</span>
-              </div>
-            </div>
-            <div class="time">{{ leg.arrival.time }}</div>
+              <img src="/assets/icons/avia_arrival.svg" alt="" width="16" height="16" />
+            </a-flex>
+            <div class="route-line" />
+            <a-flex justify="space-between" class="codes">
+              <span>{{ leg.departure.code }}</span>
+              <span v-for="segment in leg.segments" :key="segment.carrier.number">{{
+                segment.arrival.code
+              }}</span>
+            </a-flex>
           </div>
+          <div class="time">{{ leg.arrival.time }}</div>
+        </a-flex>
 
-          <div class="row justify-between">
-            <div>
-              <div class="text-weight-medium">{{ leg.departure.city }}</div>
-              <div class="text-caption text-grey-6">{{ leg.departure.date }}</div>
-            </div>
-            <div class="text-right">
-              <div class="text-weight-medium">{{ leg.arrival.city }}</div>
-              <div class="text-caption text-grey-6">{{ leg.arrival.date }}</div>
-            </div>
+        <a-flex justify="space-between">
+          <div>
+            <div class="city">{{ leg.departure.city }}</div>
+            <div class="caption muted">{{ leg.departure.date }}</div>
           </div>
-        </div>
+          <div class="right">
+            <div class="city">{{ leg.arrival.city }}</div>
+            <div class="caption muted">{{ leg.arrival.date }}</div>
+          </div>
+        </a-flex>
       </div>
+    </a-flex>
 
-      <template v-if="$slots.default">
-        <q-separator class="q-my-md" />
-        <slot />
-      </template>
-    </q-card-section>
-  </q-card>
+    <template v-if="$slots.default">
+      <a-divider />
+      <slot />
+    </template>
+  </a-card>
 </template>
 
 <script setup lang="ts">
@@ -109,6 +98,7 @@ const transfersLabel = (n: number) =>
 <style lang="scss" scoped>
 .flight-item {
   position: relative;
+  margin-bottom: 24px;
   overflow: visible;
 }
 
@@ -116,7 +106,6 @@ const transfersLabel = (n: number) =>
   position: absolute;
   top: -1em;
   left: 24px;
-  gap: 0.3em;
 
   .label {
     border-radius: 12px;
@@ -126,15 +115,19 @@ const transfersLabel = (n: number) =>
     font-weight: 600;
 
     &.cheapest {
-      background: var(--q-brand-green);
+      background: var(--brand-green);
     }
     &.fastest {
-      background: var(--q-brand-blue);
+      background: var(--brand-blue);
     }
     &.discount {
-      background: var(--q-brand-gradient);
+      background: var(--brand-gradient);
     }
   }
+}
+
+.price-row {
+  margin-bottom: 24px;
 }
 
 .price {
@@ -143,18 +136,16 @@ const transfersLabel = (n: number) =>
   line-height: 32px;
 }
 
-.choose-btn {
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  padding: 0 24px;
-  height: 40px;
+.leg-gap {
+  margin-top: 24px;
 }
 
 .logos {
   position: relative;
+  flex-shrink: 0;
   width: 42px;
   height: 48px;
+  margin-right: 16px;
 
   .logo {
     position: absolute;
@@ -167,27 +158,57 @@ const transfersLabel = (n: number) =>
   }
 }
 
+.leg {
+  flex: 1;
+  min-width: 0;
+}
+
+.leg-main {
+  margin: 8px 0;
+}
+
+.route {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+}
+
 .time {
   font-size: 20px;
   font-weight: 600;
 }
 
+.city {
+  font-weight: 500;
+}
+
+.right {
+  text-align: right;
+}
+
 .duration {
   font-size: 15px;
   font-weight: 500;
-  gap: 4px;
+}
+
+.duration-text {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .route-line {
   height: 4px;
   margin: 4px 0;
   border-radius: 2px;
-  background: var(--q-gray-button);
+  background: var(--gray-button);
 }
 
 .codes {
   font-size: 13px;
   font-weight: 700;
-  color: var(--q-brand-dark);
+  color: var(--brand-dark);
 }
 </style>

@@ -1,101 +1,73 @@
 <template>
-  <div class="brand-card filter-sidebar q-pa-lg">
-    <div class="row q-mb-lg">
-      <q-btn
-        v-for="s in sortOptions"
-        :key="s.value"
-        unelevated
-        no-caps
-        class="col"
-        :class="store.sort === s.value ? 'sort-active' : 'text-grey-8'"
-        :label="s.label"
-        @click="store.sort = s.value"
-      />
-    </div>
+  <a-card :bordered="false" class="brand-card filter-sidebar">
+    <a-segmented v-model:value="store.sort" :options="sortOptions" block />
 
-    <q-separator class="q-mb-lg" />
+    <a-divider />
 
-    <div class="title q-mb-md">Пересадки</div>
-    <div class="text-grey-8 q-mb-sm">Количество пересадок</div>
-    <div class="row q-gutter-sm q-mb-md">
-      <q-btn
-        v-for="s in stopsOptions"
-        :key="s.value"
-        unelevated
-        no-caps
-        class="pill"
-        :outline="store.filters.stops !== s.value"
-        :color="store.filters.stops === s.value ? 'brand' : 'grey-4'"
-        :text-color="store.filters.stops === s.value ? 'white' : 'grey-9'"
-        :label="s.label"
-        @click="store.filters.stops = s.value"
-      />
-    </div>
+    <div class="title">Пересадки</div>
+    <div class="muted label">Количество пересадок</div>
+    <a-radio-group v-model:value="store.filters.stops" button-style="solid" class="group">
+      <a-radio-button v-for="s in stopsOptions" :key="s.value" :value="s.value">
+        {{ s.label }}
+      </a-radio-button>
+    </a-radio-group>
+
     <template v-if="store.filters.stops !== 0">
-      <div class="text-grey-8 q-mb-sm">Длительность пересадки</div>
-      <div class="row q-gutter-sm q-mb-lg">
-        <q-btn
-          v-for="h in [3, 6, 12, 24]"
-          :key="h"
-          unelevated
-          no-caps
-          class="pill"
-          :outline="store.filters.stopsDuration !== h"
-          :color="store.filters.stopsDuration === h ? 'brand' : 'grey-4'"
-          :text-color="store.filters.stopsDuration === h ? 'white' : 'grey-9'"
-          :label="`до ${h} ч`"
-          @click="store.filters.stopsDuration = h"
-        />
-      </div>
+      <div class="muted label">Длительность пересадки</div>
+      <a-radio-group v-model:value="store.filters.stopsDuration" button-style="solid" class="group">
+        <a-radio-button v-for="h in [3, 6, 12, 24]" :key="h" :value="h"
+          >до {{ h }} ч</a-radio-button
+        >
+      </a-radio-group>
     </template>
 
-    <q-separator class="q-mb-lg" />
+    <a-divider />
 
-    <div class="title q-mb-md">Время вылета и прилёта</div>
-    <div v-for="r in timeRanges" :key="r.key" class="q-mb-lg">
-      <div class="row justify-between">
-        <div>{{ r.label }}</div>
-        <div class="text-caption text-grey-6">
+    <div class="title">Время вылета и прилёта</div>
+    <div v-for="r in timeRanges" :key="r.key" class="range">
+      <a-flex justify="space-between">
+        <span>{{ r.label }}</span>
+        <span class="caption muted">
           {{ formatHour(store.filters[r.key].min) }} – {{ formatHour(store.filters[r.key].max) }}
-        </div>
-      </div>
-      <q-range v-model="store.filters[r.key]" :min="0" :max="24" color="brand" class="q-mt-sm" />
-      <div class="row q-gutter-xs">
-        <q-btn
+        </span>
+      </a-flex>
+      <a-slider
+        range
+        :min="0"
+        :max="24"
+        :tip-formatter="formatHour"
+        :value="[store.filters[r.key].min, store.filters[r.key].max]"
+        @change="(v: number | [number, number]) => Array.isArray(v) && setRange(r.key, v)"
+      />
+      <a-flex gap="4">
+        <a-button
           v-for="p in dayParts"
           :key="p.label"
-          flat
-          dense
-          no-caps
-          class="col time-btn"
-          :label="p.label"
-          @click="store.filters[r.key] = { min: p.min, max: p.max }"
-        />
-      </div>
+          size="small"
+          class="time-btn"
+          @click="setRange(r.key, [p.min, p.max])"
+        >
+          {{ p.label }}
+        </a-button>
+      </a-flex>
     </div>
 
-    <q-separator class="q-mb-md" />
+    <a-divider />
 
-    <q-expansion-item label="Авиакомпании" header-class="title q-px-none" default-opened>
-      <div class="column q-gutter-y-xs">
-        <q-checkbox
-          v-for="airline in airlines"
-          :key="airline"
-          v-model="store.filters.airlines"
-          :val="airline"
-          :label="airline"
-          dense
-          color="brand"
+    <a-collapse :default-active-key="['airlines']" ghost>
+      <a-collapse-panel key="airlines" header="Авиакомпании" class="title">
+        <a-checkbox-group
+          v-model:value="store.filters.airlines"
+          :options="airlines"
+          class="airlines"
         />
-      </div>
-    </q-expansion-item>
+      </a-collapse-panel>
+    </a-collapse>
 
-    <div class="text-center q-mt-lg">
-      <span class="reset text-caption text-grey-6 cursor-pointer" @click="store.resetFilters()"
-        >Сбросить все фильтры</span
-      >
-    </div>
-  </div>
+    <a-flex justify="center">
+      <a-button type="link" @click="store.resetFilters()">Сбросить все фильтры</a-button>
+    </a-flex>
+  </a-card>
 </template>
 
 <script setup lang="ts">
@@ -104,6 +76,8 @@ import { useFlightStore } from '@/stores/flight';
 import type { Filters, SortType } from '@/types/flight';
 
 defineProps<{ airlines: string[] }>();
+
+type TimeKey = 'time1' | 'time2' | 'time3' | 'time4';
 
 const store = useFlightStore();
 
@@ -129,7 +103,7 @@ const from = computed(() => store.searchForm.from.name ?? '...');
 const to = computed(() => store.searchForm.to.name ?? '...');
 
 const timeRanges = computed(() => {
-  const ranges: { key: 'time1' | 'time2' | 'time3' | 'time4'; label: string }[] = [
+  const ranges: { key: TimeKey; label: string }[] = [
     { key: 'time1', label: `Вылет из ${from.value}` },
     { key: 'time2', label: `Прилёт в ${to.value}` },
   ];
@@ -142,7 +116,11 @@ const timeRanges = computed(() => {
   return ranges;
 });
 
-const formatHour = (h: number) => (h === 24 ? '23:59' : `${String(h).padStart(2, '0')}:00`);
+const setRange = (key: TimeKey, [min, max]: [number, number]) => {
+  store.filters[key] = { min, max };
+};
+
+const formatHour = (h?: number) => (h === 24 ? '23:59' : `${String(h ?? 0).padStart(2, '0')}:00`);
 </script>
 
 <style lang="scss" scoped>
@@ -151,29 +129,33 @@ const formatHour = (h: number) => (h === 24 ? '23:59' : `${String(h).padStart(2,
 }
 
 .title,
-:deep(.title) {
+:deep(.title .ant-collapse-header) {
+  margin-bottom: 12px;
+  padding-left: 0 !important;
   font-size: 16px;
   font-weight: 700;
 }
 
-.sort-active {
-  background: var(--q-brand-light);
-  color: var(--q-brand-dark);
-  font-weight: 700;
-  border-radius: 8px;
+.label {
+  margin-bottom: 8px;
 }
 
-.pill {
-  border-radius: 12px;
+.group {
+  margin-bottom: 16px;
+}
+
+.range {
+  margin-bottom: 20px;
 }
 
 .time-btn {
-  border-radius: 12px;
-  background: #fafafa;
-  color: var(--q-brand-text-gray);
+  flex: 1;
+  color: var(--gray-text);
 }
 
-.reset {
-  border-bottom: 1px dashed;
+.airlines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 </style>

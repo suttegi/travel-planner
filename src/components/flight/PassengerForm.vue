@@ -1,107 +1,96 @@
 <template>
-  <section class="booking-section q-pa-lg">
-    <div class="section-title q-mb-lg">{{ typeLabels[model.type] }}</div>
+  <section class="booking-section">
+    <div class="section-title">{{ typeLabels[model.type] }}</div>
 
-    <div class="row q-col-gutter-md">
-      <div class="col-4">
-        <div class="label">Фамилия</div>
-        <q-input
-          v-model="model.lastName"
-          dense
-          outlined
-          placeholder="Как в документе, латиницей"
-          :rules="[required, latin]"
-        />
-      </div>
-      <div class="col-4">
-        <div class="label">Имя</div>
-        <q-input
-          v-model="model.firstName"
-          dense
-          outlined
-          placeholder="Как в документе, латиницей"
-          :rules="[required, latin]"
-        />
-      </div>
-      <div class="col-4">
-        <div class="label">Дата рождения</div>
-        <q-input
-          v-model="model.birthDate"
-          dense
-          outlined
-          placeholder="ДД.ММ.ГГГГ"
-          mask="##.##.####"
-          :rules="[required, validDate, ageMatchesType]"
-        />
-      </div>
+    <a-row :gutter="16">
+      <a-col :span="8">
+        <a-form-item label="Фамилия" :name="field('lastName')" :rules="[required, latin]">
+          <a-input v-model:value="model.lastName" placeholder="Как в документе, латиницей" />
+        </a-form-item>
+      </a-col>
+      <a-col :span="8">
+        <a-form-item label="Имя" :name="field('firstName')" :rules="[required, latin]">
+          <a-input v-model:value="model.firstName" placeholder="Как в документе, латиницей" />
+        </a-form-item>
+      </a-col>
+      <a-col :span="8">
+        <a-form-item
+          label="Дата рождения"
+          :name="field('birthDate')"
+          :rules="[required, { validator: ageMatchesType }]"
+        >
+          <a-date-picker
+            v-model:value="model.birthDate"
+            class="full"
+            :format="DATE"
+            :value-format="DATE"
+            placeholder="ДД.ММ.ГГГГ"
+            :disabled-date="(d: Dayjs) => d.isAfter(dayjs())"
+          />
+        </a-form-item>
+      </a-col>
 
-      <div class="col-4">
-        <div class="label">Гражданство</div>
-        <q-select
-          v-model="model.citizenship"
-          dense
-          outlined
-          :options="countries"
-          option-label="name"
-          option-value="code"
-          emit-value
-          map-options
-        />
-      </div>
-      <div class="col-4">
-        <div class="label">Документ</div>
-        <q-select
-          v-model="model.docType"
-          dense
-          outlined
-          :options="docOptions"
-          emit-value
-          map-options
-        />
-      </div>
-      <div class="col-4">
-        <div class="label">Номер документа</div>
-        <q-input
-          v-model="model.docNumber"
-          dense
-          outlined
-          placeholder="Номер документа"
-          :rules="[required]"
-        />
-      </div>
+      <a-col :span="8">
+        <a-form-item label="Гражданство" :name="field('citizenship')">
+          <a-select
+            v-model:value="model.citizenship"
+            :options="countries"
+            :field-names="{ label: 'name', value: 'code' }"
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="8">
+        <a-form-item label="Документ" :name="field('docType')">
+          <a-select v-model:value="model.docType" :options="docOptions" />
+        </a-form-item>
+      </a-col>
+      <a-col :span="8">
+        <a-form-item label="Номер документа" :name="field('docNumber')" :rules="[required]">
+          <a-input v-model:value="model.docNumber" placeholder="Номер документа" />
+        </a-form-item>
+      </a-col>
 
-      <div v-if="model.docType !== 'birth_certificate'" class="col-4">
-        <div class="label">Срок действия документа</div>
-        <q-input
-          v-model="model.docExpiry"
-          dense
-          outlined
-          placeholder="ДД.ММ.ГГГГ"
-          mask="##.##.####"
-          :rules="[required, validDate, inFuture]"
-        />
-      </div>
-      <div class="col-4 flex items-center">
-        <q-radio v-model="model.gender" val="male" label="Мужской" color="brand" />
-        <q-radio
-          v-model="model.gender"
-          val="female"
-          label="Женский"
-          color="brand"
-          class="q-ml-md"
-        />
-      </div>
-    </div>
+      <a-col v-if="model.docType !== 'birth_certificate'" :span="8">
+        <a-form-item
+          label="Срок действия документа"
+          :name="field('docExpiry')"
+          :rules="[required, { validator: inFuture }]"
+        >
+          <a-date-picker
+            v-model:value="model.docExpiry"
+            class="full"
+            :format="DATE"
+            :value-format="DATE"
+            placeholder="ДД.ММ.ГГГГ"
+            :disabled-date="(d: Dayjs) => d.isBefore(dayjs(), 'day')"
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="8">
+        <a-form-item label="Пол" :name="field('gender')">
+          <a-radio-group v-model:value="model.gender">
+            <a-radio value="male">Мужской</a-radio>
+            <a-radio value="female">Женский</a-radio>
+          </a-radio-group>
+        </a-form-item>
+      </a-col>
+    </a-row>
   </section>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { date } from 'quasar';
+import dayjs, { type Dayjs } from 'dayjs';
+import type { RuleObject } from 'ant-design-vue/es/form';
 import { getCountries } from '@/api/flight';
 import type { Passenger, PassengerType } from '@/types/flight';
 
+const props = defineProps<{ index: number }>();
 const model = defineModel<Passenger>({ required: true });
+
+const DATE = 'DD.MM.YYYY';
+
+const field = (name: keyof Passenger) => ['passengers', props.index, name];
 
 const typeLabels: Record<PassengerType, string> = {
   adult: 'Взрослый',
@@ -123,28 +112,30 @@ onMounted(() => {
     .catch(() => undefined);
 });
 
-const parse = (v: string) => date.extractDate(v, 'DD.MM.YYYY');
-const isDate = (v: string) => /^\d{2}\.\d{2}\.\d{4}$/.test(v) && date.isValid(parse(v).toString());
+const required: RuleObject = { required: true, message: 'Обязательное поле' };
+const latin: RuleObject = { pattern: /^[a-zA-Z\s-]+$/, message: 'Только латиница' };
 
-const required = (v: string) => !!v || 'Обязательное поле';
-const latin = (v: string) => /^[a-zA-Z\s-]+$/.test(v) || 'Только латиница';
-const validDate = (v: string) => isDate(v) || 'Формат ДД.ММ.ГГГГ';
-const inFuture = (v: string) => parse(v) > new Date() || 'Документ просрочен';
+const parse = (v: string) => dayjs(v, DATE, true);
 
-const ageMatchesType = (v: string) => {
-  const age = date.getDateDiff(new Date(), parse(v), 'days') / 365.25;
+const inFuture = (_rule: RuleObject, v: string) =>
+  !v || parse(v).isAfter(dayjs())
+    ? Promise.resolve()
+    : Promise.reject(new Error('Документ просрочен'));
+
+const ageMatchesType = (_rule: RuleObject, v: string) => {
+  if (!v) return Promise.resolve();
+  const age = dayjs().diff(parse(v), 'year', true);
   const ok = { adult: age >= 12, child: age >= 2 && age < 12, infant: age >= 0 && age < 2 };
-  return (
-    ok[model.value.type] || `Возраст не подходит: ${typeLabels[model.value.type].toLowerCase()}`
-  );
+  return ok[model.value.type]
+    ? Promise.resolve()
+    : Promise.reject(
+        new Error(`Возраст не подходит: ${typeLabels[model.value.type].toLowerCase()}`),
+      );
 };
 </script>
 
-<style lang="scss" scoped>
-.label {
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--q-brand-black);
+<style scoped>
+.full {
+  width: 100%;
 }
 </style>

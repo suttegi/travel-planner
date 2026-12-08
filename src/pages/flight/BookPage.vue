@@ -1,157 +1,140 @@
 <template>
-  <q-page class="q-pb-xl">
-    <div v-if="store.loading && !store.selectedFlight" class="flex flex-center q-pa-xl">
-      <q-spinner-dots color="brand" size="3em" />
+  <div class="page">
+    <a-flex v-if="store.loading && !store.selectedFlight" justify="center" class="state">
+      <a-spin size="large" />
+    </a-flex>
+    <div v-else-if="!store.selectedFlight" class="container">
+      <a-result status="warning" :title="store.error ?? 'Рейс не найден'">
+        <template #extra>
+          <router-link to="/"><a-button type="primary">Новый поиск</a-button></router-link>
+        </template>
+      </a-result>
     </div>
-    <q-banner
-      v-else-if="!store.selectedFlight"
-      class="container brand-card text-negative q-mt-lg"
-      >{{ store.error }}</q-banner
-    >
-    <div v-else class="container booking-layout row no-wrap q-pt-lg">
-      <q-form ref="formRef" greedy class="col column q-gutter-y-lg">
-        <section class="booking-section q-pa-lg">
-          <h2 class="text-h5 text-weight-bold q-mt-none q-mb-md">Выберите тариф</h2>
-          <div class="row q-col-gutter-md">
-            <div v-for="fare in store.fares" :key="fare.id" class="col-4">
-              <q-card
-                flat
-                bordered
-                class="fare-card column no-wrap q-pa-lg cursor-pointer"
-                :class="{ selected: store.selectedFareId === fare.id }"
-                @click="store.selectedFareId = fare.id"
-              >
-                <div class="row items-center q-mb-sm">
-                  <q-radio v-model="store.selectedFareId" :val="fare.id" color="brand" />
-                  <div class="text-weight-bold">{{ fare.name }}</div>
-                </div>
-                <ul class="features col-grow text-caption text-grey-8">
-                  <li
-                    v-for="feat in fare.features"
-                    :key="feat.text"
-                    class="row items-start q-mb-xs"
-                  >
-                    <q-icon
-                      :name="feat.included ? 'check' : 'close'"
-                      :color="feat.included ? 'positive' : 'grey-5'"
-                      size="16px"
-                      class="q-mr-xs"
-                    />
-                    {{ feat.text }}
-                  </li>
-                </ul>
-                <div class="text-center q-mt-md">
-                  <div v-if="fare.oldPrice" class="text-strike text-grey-6 text-caption">
-                    {{ formatPrice(fare.oldPrice) }} ₸
+
+    <a-flex v-else gap="large" class="container booking-layout">
+      <a-form ref="formRef" :model="store.$state" layout="vertical" class="main">
+        <section class="booking-section">
+          <div class="section-title">Выберите тариф</div>
+          <a-radio-group v-model:value="store.selectedFareId" class="fares">
+            <a-row :gutter="16">
+              <a-col v-for="fare in store.fares" :key="fare.id" :span="8">
+                <a-card
+                  hoverable
+                  class="fare-card"
+                  :class="{ selected: store.selectedFareId === fare.id }"
+                  @click="store.selectedFareId = fare.id"
+                >
+                  <a-radio :value="fare.id" class="fare-name">{{ fare.name }}</a-radio>
+                  <ul class="features caption">
+                    <li v-for="feat in fare.features" :key="feat.text">
+                      <check-outlined v-if="feat.included" class="ok" />
+                      <close-outlined v-else class="muted" />
+                      {{ feat.text }}
+                    </li>
+                  </ul>
+                  <div class="fare-price">
+                    <div v-if="fare.oldPrice" class="strike muted caption">
+                      {{ formatPrice(fare.oldPrice) }} ₸
+                    </div>
+                    <div class="price" :class="{ 'text-gradient': fare.oldPrice }">
+                      {{ formatPrice(fare.price) }} ₸
+                    </div>
                   </div>
-                  <div class="text-h6 text-weight-bold" :class="{ 'text-gradient': fare.oldPrice }">
-                    {{ formatPrice(fare.price) }} ₸
-                  </div>
-                </div>
-              </q-card>
-            </div>
-          </div>
+                </a-card>
+              </a-col>
+            </a-row>
+          </a-radio-group>
         </section>
 
         <passenger-form
           v-for="(_, index) in store.passengers"
           :key="index"
           v-model="store.passengers[index]!"
+          :index="index"
         />
 
-        <section class="booking-section q-pa-lg">
-          <div class="section-title q-mb-md">Контактные данные</div>
-          <div class="row q-col-gutter-md">
-            <div class="col-6">
-              <q-input
-                v-model="store.contact.phone"
-                outlined
+        <section class="booking-section">
+          <div class="section-title">Контактные данные</div>
+          <a-row :gutter="16">
+            <a-col :span="12">
+              <a-form-item
                 label="Телефон"
-                mask="+7 (###) ### - ## - ##"
-                unmasked-value
-                :rules="[(v: string) => v.length === 10 || 'Введите номер полностью']"
-              />
-            </div>
-            <div class="col-6">
-              <q-input
-                v-model="store.contact.email"
-                outlined
+                :name="['contact', 'phone']"
+                :rules="[
+                  { pattern: /^\d{10}$/, required: true, message: 'Введите номер полностью' },
+                ]"
+              >
+                <a-input
+                  :value="store.contact.phone"
+                  addon-before="+7"
+                  placeholder="7001234567"
+                  :maxlength="10"
+                  @update:value="(v: string) => (store.contact.phone = v.replace(/\D/g, ''))"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
                 label="Email"
-                placeholder="example@mail.com"
-                :rules="[(v: string) => /.+@.+\..+/.test(v) || 'Неверный email']"
-              />
-            </div>
-          </div>
+                :name="['contact', 'email']"
+                :rules="[{ type: 'email', required: true, message: 'Неверный email' }]"
+              >
+                <a-input v-model:value="store.contact.email" placeholder="example@mail.com" />
+              </a-form-item>
+            </a-col>
+          </a-row>
         </section>
-      </q-form>
+      </a-form>
 
       <aside class="sidebar">
-        <div class="sticky column q-gutter-y-lg">
-          <q-card v-if="store.selectedFlight" flat bordered class="side-card q-pa-lg">
-            <div
-              v-for="(leg, idx) in store.selectedFlight.legs"
-              :key="idx"
-              :class="{ 'q-mt-md': idx > 0 }"
-            >
-              <div class="row items-center no-wrap q-gutter-x-sm">
-                <div class="text-h6 text-weight-bold">{{ leg.departure.time }}</div>
-                <div class="text-caption text-grey-6">{{ leg.departure.code }}</div>
-                <div class="col dashed" />
-                <div class="text-caption text-grey-6">{{ leg.arrival.code }}</div>
-                <div class="text-h6 text-weight-bold">{{ leg.arrival.time }}</div>
-              </div>
-              <div class="row justify-between text-caption text-grey-6">
-                <div>{{ leg.departure.date }}</div>
-                <div>{{ leg.arrival.date }}</div>
-              </div>
+        <a-flex vertical gap="large" class="sticky">
+          <a-card class="side-card">
+            <div v-for="(leg, idx) in store.selectedFlight.legs" :key="idx" class="side-leg">
+              <a-flex align="center" gap="small">
+                <span class="time">{{ leg.departure.time }}</span>
+                <span class="caption muted">{{ leg.departure.code }}</span>
+                <div class="dashed" />
+                <span class="caption muted">{{ leg.arrival.code }}</span>
+                <span class="time">{{ leg.arrival.time }}</span>
+              </a-flex>
+              <a-flex justify="space-between" class="caption muted">
+                <span>{{ leg.departure.date }}</span>
+                <span>{{ leg.arrival.date }}</span>
+              </a-flex>
             </div>
-            <q-btn
-              flat
-              dense
-              no-caps
-              color="primary"
-              label="Детали перелёта"
-              class="q-mt-sm"
-              @click="showDetails = true"
-            />
-          </q-card>
+            <a-button type="link" class="details-link" @click="showDetails = true">
+              Детали перелёта
+            </a-button>
+          </a-card>
 
-          <q-card flat bordered class="side-card q-pa-lg">
-            <div class="row justify-between q-mb-lg text-weight-bold">
+          <a-card class="side-card">
+            <a-flex justify="space-between" class="strong row">
               <span>Авиабилеты</span>
               <span>{{ formatPrice(store.ticketPrice) }} ₸</span>
-            </div>
-            <div class="row justify-between items-end q-mb-lg">
-              <span class="text-h6 text-weight-bold">Итого к оплате:</span>
-              <span class="text-h5 text-weight-bold text-brand"
-                >{{ formatPrice(store.ticketPrice) }} ₸</span
-              >
-            </div>
-            <div v-if="store.error" class="text-negative q-mb-md" style="white-space: pre-line">
-              {{ store.error }}
-            </div>
-            <q-btn
-              unelevated
-              no-caps
-              color="brand"
-              label="Перейти к оплате"
-              class="full-width brand-button text-weight-bold"
-              :loading="store.loading"
-              @click="onBook"
-            />
-          </q-card>
-        </div>
+            </a-flex>
+            <a-flex justify="space-between" align="end" class="row">
+              <span class="total-label">Итого к оплате:</span>
+              <span class="total">{{ formatPrice(store.ticketPrice) }} ₸</span>
+            </a-flex>
+            <a-alert v-if="store.error" type="error" class="row error">
+              <template #message>{{ store.error }}</template>
+            </a-alert>
+            <a-button type="primary" size="large" block :loading="store.loading" @click="onBook">
+              Перейти к оплате
+            </a-button>
+          </a-card>
+        </a-flex>
       </aside>
-    </div>
+    </a-flex>
 
     <flight-details-modal v-model="showDetails" :flight="store.selectedFlight" hide-select />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useQuasar, type QForm } from 'quasar';
+import { message, type FormInstance } from 'ant-design-vue';
 import { useFlightStore } from '@/stores/flight';
 import PassengerForm from '@/components/flight/PassengerForm.vue';
 import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';
@@ -159,29 +142,43 @@ import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';
 const store = useFlightStore();
 const route = useRoute();
 const router = useRouter();
-const $q = useQuasar();
-const formRef = ref<QForm | null>(null);
+const formRef = ref<FormInstance>();
+const showDetails = ref(false);
 
 onMounted(() => store.loadBooking(String(route.params.flightId)));
 
 const onBook = async () => {
-  if (!(await formRef.value?.validate())) return;
+  try {
+    await formRef.value?.validate();
+  } catch {
+    void message.warning('Проверьте данные пассажиров');
+    return;
+  }
   if (await store.book()) {
-    $q.notify({ type: 'positive', message: `Бронь ${store.orderId} оформлена` });
+    void message.success(`Бронь ${store.orderId} оформлена`);
     await router.push('/my-tickets');
   }
 };
-
-const showDetails = ref(false);
 
 const formatPrice = (value: number) => value.toLocaleString('ru-RU');
 </script>
 
 <style lang="scss" scoped>
+.state {
+  padding: 64px;
+}
+
 .booking-layout {
-  display: flex;
-  gap: 24px;
   max-width: 1200px;
+  padding-top: 24px;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
 }
 
 .sidebar {
@@ -199,8 +196,50 @@ const formatPrice = (value: number) => value.toLocaleString('ru-RU');
   border-radius: 16px;
 }
 
+.side-leg + .side-leg {
+  margin-top: 16px;
+}
+
+.time {
+  font-size: 18px;
+  font-weight: 700;
+}
+
 .dashed {
+  flex: 1;
   border-bottom: 2px dashed #ccc;
+}
+
+.details-link {
+  margin-top: 8px;
+  padding: 0;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.row {
+  margin-bottom: 20px;
+}
+
+.error {
+  white-space: pre-line;
+}
+
+.total-label {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.fares {
+  display: block;
 }
 
 .fare-card {
@@ -208,14 +247,45 @@ const formatPrice = (value: number) => value.toLocaleString('ru-RU');
   border-radius: 12px;
   transition: all 0.3s ease;
 
+  :deep(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
   &.selected {
-    border: 2px solid var(--q-brand);
-    background: var(--q-brand-tint);
+    border: 2px solid var(--brand);
+    background: var(--brand-tint);
   }
 }
 
+.fare-name {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
 .features {
-  list-style: none;
+  flex: 1;
+  margin: 0;
   padding-left: 0;
+  list-style: none;
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  .ok {
+    color: #21ba45;
+  }
+}
+
+.fare-price {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: 700;
 }
 </style>

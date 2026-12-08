@@ -1,138 +1,108 @@
 <template>
-  <div class="search-form row items-center bg-white q-pa-sm shadow-2">
+  <a-flex align="center" gap="small" class="search-form">
     <autocomplete-input v-model="store.searchForm.from" type="from" class="field" />
-    <q-btn flat round dense icon="swap_horiz" color="brand" @click="store.reverseRoutes()" />
+    <a-button type="text" shape="circle" @click="store.reverseRoutes()">
+      <template #icon><swap-outlined class="brand" /></template>
+    </a-button>
     <autocomplete-input v-model="store.searchForm.to" type="to" class="field" />
 
-    <div class="dates row no-wrap cursor-pointer">
-      <q-input
-        standout
-        readonly
-        bg-color="white"
-        placeholder="Туда"
-        :model-value="formatDate(store.searchForm.date)"
-        input-class="cursor-pointer"
-      >
-        <template #prepend>
-          <q-icon name="img:/assets/icons/date-one-way.svg" size="sm" />
-        </template>
-      </q-input>
-      <q-input
-        standout
-        readonly
-        bg-color="white"
-        placeholder="Обратно"
-        :model-value="formatDate(store.searchForm.returnDate)"
-        input-class="cursor-pointer"
-      >
-        <template #prepend>
-          <q-icon name="img:/assets/icons/date-return.svg" size="sm" />
-        </template>
-      </q-input>
+    <a-range-picker
+      v-if="store.searchForm.isRoundTrip"
+      v-model:value="rangeDates"
+      size="large"
+      class="dates"
+      value-format="YYYY-MM-DD"
+      format="D MMM, dd"
+      :placeholder="['Туда', 'Обратно']"
+      :disabled-date="isPast"
+      @open-change="onOpen"
+    >
+      <template #renderExtraFooter>
+        <a-checkbox v-model:checked="oneWay">Обратный билет не нужен</a-checkbox>
+      </template>
+      <template #dateRender="{ current }">
+        <div class="ant-picker-cell-inner" :class="{ cheap: isCheap(current) }">
+          {{ current.date() }}
+        </div>
+      </template>
+    </a-range-picker>
+    <a-date-picker
+      v-else
+      v-model:value="oneWayDate"
+      size="large"
+      class="dates"
+      value-format="YYYY-MM-DD"
+      format="D MMM, dd"
+      placeholder="Туда"
+      :disabled-date="isPast"
+      @open-change="onOpen"
+    >
+      <template #renderExtraFooter>
+        <a-checkbox v-model:checked="oneWay">Обратный билет не нужен</a-checkbox>
+      </template>
+      <template #dateRender="{ current }">
+        <div class="ant-picker-cell-inner" :class="{ cheap: isCheap(current) }">
+          {{ current.date() }}
+        </div>
+      </template>
+    </a-date-picker>
 
-      <q-menu :offset="[0, 12]" class="popup-card shadow-5" @show="loadPrices">
-        <q-card flat class="q-pa-lg">
-          <div class="row items-center justify-between q-mb-md q-gutter-x-md">
-            <div class="text-weight-bold" style="font-size: 20px">Когда</div>
-            <div class="row items-center no-wrap">
-              <q-toggle v-model="oneWay" color="brand" label="Обратный билет не нужен" left-label />
-              <q-btn v-close-popup icon="close" flat round dense class="close-btn q-ml-sm" />
-            </div>
-          </div>
-          <q-date
-            v-model="dates"
-            :range="!oneWay"
-            :options="isAvailable"
-            mask="YYYY-MM-DD"
-            :events="isCheap"
-            event-color="positive"
-            minimal
-            flat
-            color="brand"
-          />
-          <div v-if="cheapDates.size" class="row items-center text-caption text-grey-7 q-mt-sm">
-            <span class="cheap-dot q-mr-xs" />
-            Самые дешёвые дни
-          </div>
-        </q-card>
-      </q-menu>
-    </div>
-
-    <div class="field passengers">
-      <q-input
-        standout
-        readonly
-        bg-color="white"
-        :model-value="passengersLabel"
-        input-class="cursor-pointer"
-      >
-        <template #prepend>
-          <q-icon name="img:/assets/icons/search-passengers.svg" size="sm" />
+    <a-popover trigger="click" placement="bottomRight">
+      <a-input readonly size="large" class="field passengers" :value="passengersLabel">
+        <template #prefix>
+          <img src="/assets/icons/search-passengers.svg" alt="" width="20" height="20" />
         </template>
-        <template #append>
-          <q-icon name="keyboard_arrow_down" size="sm" color="brand" />
-        </template>
-      </q-input>
+        <template #suffix><down-outlined class="brand" /></template>
+      </a-input>
 
-      <q-menu anchor="bottom right" self="top right" :offset="[0, 12]" class="popup-card shadow-5">
-        <q-card flat class="q-pa-lg" style="width: 350px">
-          <div class="row items-center justify-between q-mb-md">
-            <div class="text-weight-bold" style="font-size: 20px">Пассажиры</div>
-            <q-btn v-close-popup icon="close" flat round dense class="close-btn" />
-          </div>
-
-          <div
+      <template #content>
+        <div class="popup">
+          <div class="popup-title">Пассажиры</div>
+          <a-flex
             v-for="row in passengerRows"
             :key="row.key"
-            class="row items-center justify-between q-mb-lg"
+            justify="space-between"
+            align="center"
+            class="passenger-row"
           >
             <div>
-              <div class="text-weight-bold" style="font-size: 16px">{{ row.title }}</div>
-              <div class="text-caption text-grey-6">{{ row.subtitle }}</div>
+              <div class="row-title">{{ row.title }}</div>
+              <div class="caption muted">{{ row.subtitle }}</div>
             </div>
-            <div class="row items-center no-wrap q-gutter-x-md">
-              <q-btn
-                round
-                flat
-                dense
-                class="close-btn"
-                icon="remove"
-                @click="store.decrementPassenger(row.key)"
-              />
-              <div class="text-h6 text-weight-bold">{{ store.searchForm.passengers[row.key] }}</div>
-              <q-btn
-                round
-                flat
-                dense
-                class="bg-brand"
-                icon="add"
-                @click="store.incrementPassenger(row.key)"
-              />
-            </div>
-          </div>
+            <a-space :size="12">
+              <a-button shape="circle" @click="store.decrementPassenger(row.key)">
+                <template #icon><minus-outlined /></template>
+              </a-button>
+              <span class="row-title">{{ store.searchForm.passengers[row.key] }}</span>
+              <a-button type="primary" shape="circle" @click="store.incrementPassenger(row.key)">
+                <template #icon><plus-outlined /></template>
+              </a-button>
+            </a-space>
+          </a-flex>
 
-          <div class="text-weight-bold q-mb-sm" style="font-size: 16px">Класс обслуживания</div>
-          <q-option-group v-model="store.searchForm.cabin" :options="cabinOptions" color="brand" />
-        </q-card>
-      </q-menu>
-    </div>
+          <div class="row-title">Класс обслуживания</div>
+          <a-radio-group v-model:value="store.searchForm.cabin" :options="cabinOptions" />
+        </div>
+      </template>
+    </a-popover>
 
-    <q-btn
-      unelevated
-      no-caps
-      color="brand"
-      class="brand-button"
-      label="Найти"
+    <a-button
+      type="primary"
+      size="large"
+      class="search-btn"
       :loading="store.loading"
       @click="onSearch"
-    />
-  </div>
+    >
+      Найти
+    </a-button>
+  </a-flex>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { date, useQuasar } from 'quasar';
+import { message } from 'ant-design-vue';
+import dayjs, { type Dayjs } from 'dayjs';
 import { getCalendarPrices } from '@/api/flight';
 import { useFlightStore } from '@/stores/flight';
 import type { PassengerCountKey } from '@/types/flight';
@@ -140,7 +110,6 @@ import AutocompleteInput from './AutocompleteInput.vue';
 
 const store = useFlightStore();
 const router = useRouter();
-const $q = useQuasar();
 
 const passengerRows: { key: PassengerCountKey; title: string; subtitle: string }[] = [
   { key: 'adt', title: 'Взрослые', subtitle: 'от 12 лет' },
@@ -157,30 +126,31 @@ const passengersLabel = computed(
   () => `${store.passengersCount}, ${store.searchForm.cabin === 'business' ? 'Бизнес' : 'Эконом'}`,
 );
 
+const rangeDates = computed({
+  get: () => {
+    const { date: from, returnDate: to } = store.searchForm;
+    return from && to ? ([from, to] as [string, string]) : undefined;
+  },
+  set: (val) => store.setDates(val?.[0] ?? null, val?.[1] ?? null),
+});
+
+const oneWayDate = computed({
+  get: () => store.searchForm.date ?? undefined,
+  set: (val?: string) => store.setDates(val ?? null, null),
+});
+
 const oneWay = computed({
   get: () => !store.searchForm.isRoundTrip,
   set: (val: boolean) => (store.searchForm.isRoundTrip = !val),
 });
 
-const dates = computed({
-  get: () => {
-    const { date: from, returnDate: to } = store.searchForm;
-    if (!from) return null;
-    return to && store.searchForm.isRoundTrip ? { from, to } : from;
-  },
-  set: (val) => store.setDates(val),
-});
-
-const today = date.formatDate(Date.now(), 'YYYY/MM/DD');
-const isAvailable = (d: string) => d >= today;
-
-const formatDate = (value: string | null) => (value ? date.formatDate(value, 'D MMM, dd') : '');
+const isPast = (d: Dayjs) => d.isBefore(dayjs(), 'day');
 
 const prices = ref<Record<string, number>>({});
 
-const loadPrices = async () => {
+const onOpen = async (open: boolean) => {
   const { from, to } = store.searchForm;
-  if (!from.code || !to.code) return;
+  if (!open || !from.code || !to.code) return;
   try {
     prices.value = (await getCalendarPrices(from.code, to.code)).data;
   } catch {
@@ -190,23 +160,23 @@ const loadPrices = async () => {
 
 const cheapDates = computed(() => {
   const sorted = Object.entries(prices.value).sort(([, a], [, b]) => a - b);
-  const cheap = sorted.slice(0, Math.ceil(sorted.length * 0.2));
-  return new Set(cheap.map(([day]) => day.replaceAll('-', '/')));
+  return new Set(sorted.slice(0, Math.ceil(sorted.length * 0.2)).map(([day]) => day));
 });
 
-const isCheap = (d: string) => cheapDates.value.has(d);
+const isCheap = (d: Dayjs) => cheapDates.value.has(d.format('YYYY-MM-DD'));
 
 const onSearch = async () => {
   if (await store.search()) await router.push('/search-results');
-  else if (store.error) $q.notify({ type: 'negative', message: store.error });
+  else if (store.error) void message.error(store.error);
 };
 </script>
 
 <style lang="scss" scoped>
 .search-form {
+  padding: 8px;
   border-radius: 12px;
-  gap: 8px;
-  flex-wrap: nowrap;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .field {
@@ -217,22 +187,54 @@ const onSearch = async () => {
 .dates {
   flex: 2 1 0;
   min-width: 260px;
-  gap: 8px;
+}
 
-  > * {
-    flex: 1;
+.search-btn {
+  padding: 0 32px;
+}
+
+.brand {
+  color: var(--brand);
+}
+
+.passengers :deep(input) {
+  cursor: pointer;
+}
+
+.popup {
+  width: 320px;
+  padding: 8px;
+}
+
+.popup-title {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.passenger-row {
+  margin-bottom: 20px;
+}
+
+.row-title {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cheap {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: #21ba45;
   }
-}
-
-.cheap-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--q-positive);
-}
-
-.close-btn {
-  background: #f4f6f8;
-  border-radius: 12px;
 }
 </style>

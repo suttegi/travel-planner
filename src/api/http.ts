@@ -1,12 +1,12 @@
-import { defineBoot } from '#q-app';
 import axios, { type AxiosError } from 'axios';
+import type { Router } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
-const api = axios.create({ baseURL: 'http://localhost:3001' });
+export const api = axios.create({ baseURL: 'http://localhost:3001' });
 
-export default defineBoot(({ store, router }) => {
+export const setupInterceptors = (router: Router) => {
   api.interceptors.request.use((config) => {
-    const auth = useAuthStore(store);
+    const auth = useAuthStore();
     if (auth.token) config.headers.Authorization = `Bearer ${auth.token}`;
     return config;
   });
@@ -16,7 +16,7 @@ export default defineBoot(({ store, router }) => {
     (error: AxiosError) => {
       const route = router.currentRoute.value;
       if (error.response?.status === 401 && route.path !== '/login') {
-        useAuthStore(store).logout();
+        useAuthStore().logout();
         if (route.meta.requiresAuth) {
           void router.push({ path: '/login', query: { redirect: route.fullPath } });
         }
@@ -24,6 +24,4 @@ export default defineBoot(({ store, router }) => {
       return Promise.reject(error);
     },
   );
-});
-
-export { api };
+};

@@ -1,4 +1,4 @@
-import { api } from '@/boot/axios';
+import { api } from '@/api/http';
 import type { User } from '@/types/auth';
 
 export const login = (body: { username: string; password: string }) =>

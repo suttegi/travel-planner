@@ -1,7 +1,10 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '#q-app';
+import Components from 'unplugin-vue-components/vite';
+import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers';
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -11,10 +14,10 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['axios'],
+    boot: ['setup'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
-    css: ['app.scss'],
+    css: [],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -25,7 +28,7 @@ export default defineConfig((/* ctx */) => {
       // 'themify',
       // 'line-awesome',
 
-      'material-icons', // optional, you are not bound to it
+      // 'material-icons', // optional, you are not bound to it
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
@@ -44,8 +47,13 @@ export default defineConfig((/* ctx */) => {
       // https://v2.quasar.dev/quasar-cli-vite/page-routing-with-vue-router#filename-based-routing
       // filenameBasedRouting: true,
 
-      vueRouterMode: 'hash', // available values: 'hash', 'history'
+      vueRouterMode: 'history', // available values: 'hash', 'history'
+      vueOptionsAPI: true,
       // vueRouterBase,
+
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
 
       // publicPath: '/',
       // define: {},
@@ -63,15 +71,12 @@ export default defineConfig((/* ctx */) => {
 
       vitePlugins: [
         [
-          'vite-plugin-checker',
+          Components,
           {
-            vueTsc: true,
-            eslint: {
-              lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,mjs,cjs,vue}"',
-              useFlatConfig: true,
-            },
+            dts: 'src/components.d.ts',
+            dirs: [],
+            resolvers: [AntDesignVueResolver({ importStyle: false, resolveIcons: true })],
           },
-          { server: false },
         ],
       ],
     },
@@ -80,6 +85,7 @@ export default defineConfig((/* ctx */) => {
     devServer: {
       // vueDevtools: true,
       // https: true,
+      port: 9000,
       open: true, // opens browser window automatically
     },
 
@@ -98,7 +104,7 @@ export default defineConfig((/* ctx */) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ['Notify'],
+      plugins: [],
     },
 
     // animations: 'all', // --- includes all animations

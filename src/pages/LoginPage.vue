@@ -1,46 +1,49 @@
 <template>
-  <q-page class="flex flex-center">
-    <q-card flat class="brand-card login-card q-pa-xl">
-      <div class="text-h5 text-weight-bold q-mb-lg">Вход</div>
-      <q-form class="column q-gutter-y-md" @submit="onSubmit">
-        <q-input v-model="username" outlined label="Логин" />
-        <q-input v-model="password" outlined type="password" label="Пароль" />
-        <div v-if="auth.error" class="text-negative">{{ auth.error }}</div>
-        <q-btn
-          type="submit"
-          unelevated
-          no-caps
-          color="brand"
-          label="Войти"
-          class="brand-button"
-          :loading="auth.loading"
-        />
-      </q-form>
-    </q-card>
-  </q-page>
+  <a-card class="auth-card" :bordered="false">
+    <h1 class="page-title">Вход</h1>
+    <a-form :model="form" layout="vertical" @finish="onSubmit">
+      <a-form-item
+        label="Логин"
+        name="username"
+        :rules="[{ required: true, message: 'Введите логин' }]"
+      >
+        <a-input v-model:value="form.username" size="large" />
+      </a-form-item>
+      <a-form-item
+        label="Пароль"
+        name="password"
+        :rules="[{ required: true, message: 'Введите пароль' }]"
+      >
+        <a-input-password v-model:value="form.password" size="large" />
+      </a-form-item>
+      <a-alert v-if="auth.error" type="error" :message="auth.error" show-icon class="mb" />
+      <a-button type="primary" html-type="submit" size="large" block :loading="auth.loading">
+        Войти
+      </a-button>
+    </a-form>
+  </a-card>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
-const username = ref('');
-const password = ref('');
+const form = reactive({ username: '', password: '' });
 
 const onSubmit = async () => {
-  const ok = await auth.login(username.value, password.value);
+  const ok = await auth.login(form.username, form.password);
   if (!ok) return;
   const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
   await router.push(redirect);
 };
 </script>
 
-<style lang="scss" scoped>
-.login-card {
-  width: 400px;
+<style scoped>
+.mb {
+  margin-bottom: 16px;
 }
 </style>

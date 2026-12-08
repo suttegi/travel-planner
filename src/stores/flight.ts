@@ -179,14 +179,9 @@ export const useFlightStore = defineStore('flight', {
       [this.searchForm.from, this.searchForm.to] = [this.searchForm.to, this.searchForm.from];
     },
 
-    setDates(value: { from: string; to: string } | string | null) {
-      if (typeof value === 'string') {
-        this.searchForm.date = value;
-        this.searchForm.returnDate = null;
-      } else {
-        this.searchForm.date = value?.from ?? null;
-        this.searchForm.returnDate = value?.to ?? null;
-      }
+    setDates(date: string | null, returnDate: string | null) {
+      this.searchForm.date = date;
+      this.searchForm.returnDate = returnDate;
     },
 
     incrementPassenger(type: PassengerCountKey) {

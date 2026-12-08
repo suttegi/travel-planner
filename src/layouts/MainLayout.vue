@@ -1,48 +1,48 @@
 <template>
-  <q-layout view="hHh lpR fFf">
-    <q-header class="bg-white main-header">
-      <div class="container row items-center no-wrap q-py-sm">
-        <router-link to="/" class="logo text-brand">Travel Planner</router-link>
+  <a-layout class="layout">
+    <a-layout-header class="main-header">
+      <a-flex align="center" class="container">
+        <router-link to="/" class="logo">Travel Planner</router-link>
 
-        <div class="nav-pill row items-center no-wrap q-gutter-x-sm q-ml-lg">
-          <q-icon name="img:/assets/icons/avia.svg" size="24px" />
+        <a-flex align="center" gap="small" class="nav-pill">
+          <img src="/assets/icons/avia.svg" alt="" width="24" height="24" />
           <span>Авиабилеты</span>
-        </div>
+        </a-flex>
 
-        <q-space />
+        <div class="spacer" />
 
-        <q-btn v-if="!auth.isLoggedIn" flat no-caps :ripple="false" to="/login">
-          <q-icon name="img:/assets/icons/user.svg" size="24px" />
-          <span class="q-ml-xs">Войти</span>
-        </q-btn>
+        <router-link v-if="!auth.isLoggedIn" to="/login">
+          <a-button type="text" size="large">
+            <template #icon><user-outlined /></template>
+            Войти
+          </a-button>
+        </router-link>
 
-        <q-btn v-else flat no-caps :ripple="false">
-          <q-icon name="img:/assets/icons/user.svg" size="24px" />
-          <span class="q-ml-xs">{{ auth.user?.username ?? 'Профиль' }}</span>
-          <q-menu anchor="bottom right" self="top right" :offset="[0, 8]" class="popup-card">
-            <q-list class="q-pa-sm" style="min-width: 200px">
-              <q-item v-close-popup clickable to="/my-tickets" class="menu-item">
-                <q-item-section avatar>
-                  <q-icon name="confirmation_number" />
-                </q-item-section>
-                <q-item-section>Мои билеты</q-item-section>
-              </q-item>
-              <q-item v-close-popup clickable class="menu-item" @click="onLogout">
-                <q-item-section avatar>
-                  <q-icon name="logout" />
-                </q-item-section>
-                <q-item-section>Выйти</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-        </q-btn>
-      </div>
-    </q-header>
+        <a-dropdown v-else placement="bottomRight" :trigger="['click']">
+          <a-button type="text" size="large">
+            <template #icon><user-outlined /></template>
+            {{ auth.user?.username ?? 'Профиль' }}
+          </a-button>
+          <template #overlay>
+            <a-menu @click="onMenu">
+              <a-menu-item key="tickets">
+                <template #icon><file-text-outlined /></template>
+                Мои билеты
+              </a-menu-item>
+              <a-menu-item key="logout">
+                <template #icon><logout-outlined /></template>
+                Выйти
+              </a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
+      </a-flex>
+    </a-layout-header>
 
-    <q-page-container>
+    <a-layout-content>
       <router-view />
-    </q-page-container>
-  </q-layout>
+    </a-layout-content>
+  </a-layout>
 </template>
 
 <script setup lang="ts">
@@ -57,33 +57,53 @@ onMounted(() => {
   if (auth.token && !auth.user) void auth.fetchMe();
 });
 
-const onLogout = () => {
-  auth.logout();
-  void router.push('/');
+const onMenu = ({ key }: { key: string | number }) => {
+  if (key === 'tickets') void router.push('/my-tickets');
+  if (key === 'logout') {
+    auth.logout();
+    void router.push('/');
+  }
 };
 </script>
 
 <style lang="scss" scoped>
+.layout {
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+
 .main-header {
-  color: var(--q-brand-black);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: auto;
+  padding: 0;
+  line-height: normal;
+  background: white;
   border-bottom: 1px solid #ebedf0;
+
+  .container {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
 }
 
 .logo {
   font-size: 20px;
   font-weight: 700;
-  text-decoration: none;
+  color: var(--brand);
 }
 
 .nav-pill {
   min-height: 48px;
+  margin-left: 24px;
   padding: 0 16px;
   border-radius: 12px;
-  background: var(--q-brand-light);
+  background: var(--brand-light);
   font-size: 16px;
 }
 
-.menu-item {
-  border-radius: 12px;
+.spacer {
+  flex: 1;
 }
 </style>

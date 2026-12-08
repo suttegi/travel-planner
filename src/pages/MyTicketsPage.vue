@@ -1,26 +1,19 @@
 <template>
-  <q-page class="q-pb-xl">
-    <div class="container tickets q-pt-lg">
-      <h1 class="text-h5 text-weight-bold q-mt-none q-mb-lg">Мои билеты</h1>
+  <div class="page">
+    <div class="container tickets">
+      <h1 class="page-title">Мои билеты</h1>
 
-      <div v-if="store.loading" class="flex flex-center q-pa-xl">
-        <q-spinner-dots color="brand" size="3em" />
-      </div>
-      <q-banner v-else-if="store.error" class="brand-card text-negative">{{
-        store.error
-      }}</q-banner>
-      <div v-else-if="!store.bookings.length" class="brand-card text-center q-pa-xl">
-        <q-icon name="confirmation_number" size="4em" color="grey-4" />
-        <div class="text-h6 text-grey-5 q-mt-md">Пока нет билетов</div>
-        <q-btn
-          unelevated
-          no-caps
-          color="brand"
-          label="Найти билеты"
-          class="brand-button q-mt-lg"
-          to="/"
-        />
-      </div>
+      <a-flex v-if="store.loading" justify="center" class="state">
+        <a-spin size="large" />
+      </a-flex>
+      <a-alert v-else-if="store.error" type="error" :message="store.error" show-icon />
+      <a-card v-else-if="!store.bookings.length" :bordered="false" class="brand-card">
+        <a-empty description="Пока нет билетов">
+          <router-link to="/"
+            ><a-button type="primary" size="large">Найти билеты</a-button></router-link
+          >
+        </a-empty>
+      </a-card>
 
       <template v-else>
         <flight-item
@@ -30,17 +23,18 @@
           hide-price
           @details="openDetails(b)"
         >
-          <div class="row items-center justify-between">
-            <div class="row items-center q-gutter-sm">
-              <div class="book-id">{{ b.book_id }}</div>
-              <q-chip v-for="p in b.passengers" :key="p.docNumber" icon="person" class="passenger">
+          <a-flex justify="space-between" align="center" wrap="wrap" gap="small">
+            <a-flex align="center" wrap="wrap" gap="small">
+              <a-tag color="green" class="book-id">{{ b.book_id }}</a-tag>
+              <a-tag v-for="p in b.passengers" :key="p.docNumber">
+                <template #icon><user-outlined /></template>
                 {{ p.lastName }} {{ p.firstName }}
-              </q-chip>
-            </div>
-            <div class="text-caption text-grey-6">
+              </a-tag>
+            </a-flex>
+            <span class="caption muted">
               Тариф {{ b.fare.name }} · оформлено {{ formatCreated(b.createdAt) }}
-            </div>
-          </div>
+            </span>
+          </a-flex>
         </flight-item>
       </template>
     </div>
@@ -51,12 +45,12 @@
       :passengers="detailsBooking?.passengers ?? []"
       hide-price
     />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { date } from 'quasar';
+import dayjs from 'dayjs';
 import { useFlightStore } from '@/stores/flight';
 import type { Booking } from '@/types/flight';
 import FlightItem from '@/components/flight/FlightItem.vue';
@@ -73,24 +67,20 @@ const openDetails = (booking: Booking) => {
   showDetails.value = true;
 };
 
-const formatCreated = (iso: string) => date.formatDate(iso, 'DD.MM.YYYY, HH:mm');
+const formatCreated = (iso: string) => dayjs(iso).format('DD.MM.YYYY, HH:mm');
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .tickets {
   max-width: 900px;
+  padding-top: 24px;
+}
+
+.state {
+  padding: 64px;
 }
 
 .book-id {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--q-brand-light);
-  color: var(--q-brand-dark);
   font-weight: 700;
-  font-size: 14px;
-}
-
-.passenger {
-  background: var(--q-page-bg);
 }
 </style>

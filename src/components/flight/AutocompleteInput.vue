@@ -1,64 +1,38 @@
 <template>
-  <div class="autocomplete">
-    <q-input
-      standout
-      bg-color="white"
-      color="brand"
-      :placeholder="label"
-      :model-value="query"
-      input-style="font-size: 16px"
-      @update:model-value="onInput"
-      @click="showMenu = true"
-    >
-      <template #prepend>
-        <q-icon :name="`img:/assets/icons/search-${type}.svg`" size="sm" />
-      </template>
-    </q-input>
-
-    <q-menu
-      v-model="showMenu"
-      no-parent-event
-      no-focus
-      no-refocus
-      :offset="[0, 12]"
-      class="popup-card shadow-5"
-    >
-      <q-card flat class="q-pa-lg" style="width: 350px">
-        <div class="text-weight-bold q-mb-md" style="font-size: 20px">{{ label }}</div>
-        <div v-if="loading" class="flex flex-center q-pa-md">
-          <q-spinner-dots color="brand" size="2em" />
+  <a-select
+    show-search
+    size="large"
+    class="autocomplete"
+    :value="modelValue.code ?? undefined"
+    :placeholder="label"
+    :options="options"
+    :filter-option="false"
+    :not-found-content="loading ? undefined : 'Ничего не найдено'"
+    :loading="loading"
+    @search="onSearch"
+    @change="onChange"
+  >
+    <template #suffixIcon>
+      <img :src="`/assets/icons/search-${type}.svg`" alt="" width="20" height="20" />
+    </template>
+    <template #notFoundContent>
+      <a-flex v-if="loading" justify="center"><a-spin size="small" /></a-flex>
+    </template>
+    <template #option="{ label: name, country, value }">
+      <a-flex justify="space-between" align="center">
+        <div>
+          <div class="name">{{ name }}</div>
+          <div class="caption muted">{{ country }}</div>
         </div>
-        <div v-else-if="!items.length" class="text-grey-6 text-center q-pa-md">
-          Ничего не найдено
-        </div>
-        <q-list v-else>
-          <q-item
-            v-for="item in items"
-            :key="item.code ?? ''"
-            clickable
-            :ripple="false"
-            @click="select(item)"
-          >
-            <q-item-section avatar>
-              <q-icon name="location_city" size="xs" color="brand" />
-            </q-item-section>
-            <q-item-section>
-              <q-item-label class="text-weight-bold" style="font-size: 16px">{{
-                item.name
-              }}</q-item-label>
-              <q-item-label caption>{{ item.country }}</q-item-label>
-            </q-item-section>
-            <q-item-section side class="text-caption">{{ item.code }}</q-item-section>
-          </q-item>
-        </q-list>
-      </q-card>
-    </q-menu>
-  </div>
+        <span class="caption muted">{{ value }}</span>
+      </a-flex>
+    </template>
+  </a-select>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { debounce } from 'quasar';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import type { SelectValue } from 'ant-design-vue/es/select';
 import { autocomplete } from '@/api/flight';
 import type { Location } from '@/types/flight';
 
@@ -72,45 +46,53 @@ const popularCities: Location[] = [
 ];
 
 const label = computed(() => (props.type === 'from' ? 'Откуда' : 'Куда'));
-const query = ref(props.modelValue.name ?? '');
-const showMenu = ref(false);
 const items = ref<Location[]>(popularCities);
 const loading = ref(false);
 
-const fetchItems = debounce(async (q: string) => {
-  if (q.trim().length < 2) {
+const options = computed(() => {
+  const list = [...items.value];
+  if (props.modelValue.code && !list.some((i) => i.code === props.modelValue.code)) {
+    list.unshift(props.modelValue);
+  }
+  return list.map((i) => ({ value: i.code ?? '', label: i.name ?? '', country: i.country }));
+});
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(timer));
+
+const fetchItems = async (q: string) => {
+  if (q.length < 2) {
     items.value = popularCities;
     return;
   }
   loading.value = true;
   try {
-    items.value = (await autocomplete(q.trim())).data;
+    items.value = (await autocomplete(q)).data;
   } catch {
     items.value = [];
   } finally {
     loading.value = false;
   }
-}, 300);
-
-watch(
-  () => props.modelValue.name,
-  (name) => (query.value = name ?? ''),
-);
-
-const onInput = (val: string | number | null) => {
-  query.value = String(val ?? '');
-  showMenu.value = true;
-  void fetchItems(query.value);
 };
 
-const select = (item: Location) => {
-  showMenu.value = false;
-  emit('update:modelValue', item);
+const onSearch = (q: string) => {
+  clearTimeout(timer);
+  timer = setTimeout(() => void fetchItems(q.trim()), 300);
+};
+
+const onChange = (code: SelectValue) => {
+  const item = [...items.value, props.modelValue].find((i) => i.code === code);
+  if (item) emit('update:modelValue', item);
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .autocomplete {
-  position: relative;
+  width: 100%;
+  text-align: left;
+}
+
+.name {
+  font-weight: 600;
 }
 </style>

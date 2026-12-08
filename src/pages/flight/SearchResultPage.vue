@@ -1,46 +1,44 @@
 <template>
-  <q-page>
+  <div class="page">
     <section class="search-hero search-hero--collapsed">
       <div class="container">
         <search-form />
       </div>
     </section>
 
-    <div class="container q-mt-lg">
-      <div class="results-layout row no-wrap">
-        <aside class="sidebar">
-          <filter-sidebar :airlines="store.airlines" />
-        </aside>
+    <a-flex gap="20" class="container results">
+      <aside class="sidebar">
+        <filter-sidebar :airlines="store.airlines" />
+      </aside>
 
-        <div class="col">
-          <div v-if="store.loading" class="brand-card text-center q-pa-xl">
-            <q-spinner-dots color="brand" size="3em" />
-            <div class="text-h6 text-grey-5 q-mt-md">Ищем лучшие предложения...</div>
-          </div>
-          <q-banner v-else-if="store.error" class="brand-card text-negative">{{
-            store.error
-          }}</q-banner>
-          <div v-else-if="!store.filteredFlights.length" class="brand-card text-center q-pa-xl">
-            <q-icon name="flight_takeoff" size="4em" color="grey-4" />
-            <div class="text-h6 text-grey-5 q-mt-md">Ничего не найдено</div>
-          </div>
-          <template v-else>
-            <flight-item
-              v-for="flight in store.filteredFlights"
-              :key="flight.id"
-              :flight="flight"
-              :is-cheapest="flight.id === store.cheapestId"
-              :is-fastest="flight.id === store.fastestId"
-              @details="openDetails"
-              @select="selectFlight"
-            />
-          </template>
-        </div>
+      <div class="list">
+        <a-card v-if="store.loading" :bordered="false" class="brand-card state">
+          <a-spin size="large" tip="Ищем лучшие предложения..." />
+        </a-card>
+        <a-alert v-else-if="store.error" type="error" :message="store.error" show-icon />
+        <a-card
+          v-else-if="!store.filteredFlights.length"
+          :bordered="false"
+          class="brand-card state"
+        >
+          <a-empty description="Ничего не найдено" />
+        </a-card>
+        <template v-else>
+          <flight-item
+            v-for="flight in store.filteredFlights"
+            :key="flight.id"
+            :flight="flight"
+            :is-cheapest="flight.id === store.cheapestId"
+            :is-fastest="flight.id === store.fastestId"
+            @details="openDetails"
+            @select="selectFlight"
+          />
+        </template>
       </div>
-    </div>
+    </a-flex>
 
     <flight-details-modal v-model="showDetails" :flight="detailsFlight" @select="selectFlight" />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -71,14 +69,23 @@ const selectFlight = (flight: Flight) => {
 </script>
 
 <style lang="scss" scoped>
-.results-layout {
-  display: flex;
-  gap: 20px;
+.results {
+  margin-top: 24px;
 }
 
 .sidebar {
   width: 32%;
   min-width: 320px;
   flex-shrink: 0;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+}
+
+.state {
+  padding: 32px;
+  text-align: center;
 }
 </style>
