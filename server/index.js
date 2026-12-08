@@ -187,15 +187,38 @@ const requireAuth = (req, res, next) => {
   next();
 };
 
-const publicUser = ({ id, username, email }) => ({ id, username, email });
+const requireRole = (role) => (req, res, next) => {
+  if (req.user?.role !== role) return res.status(403).json({ message: 'Недостаточно прав' });
+  next();
+};
+
+const publicUser = ({ id, username, email, role }) => ({ id, username, email, role });
+
+const createSession = (user) => {
+  const token = randomBytes(24).toString('hex');
+  sessions.set(token, user.id);
+  return { token, user: publicUser(user) };
+};
 
 app.post('/auth/login', (req, res) => {
   const { username, password } = req.body ?? {};
   const user = users.find((u) => u.username === username && u.password === password);
   if (!user) return res.status(401).json({ message: 'Неверный логин или пароль' });
-  const token = randomBytes(24).toString('hex');
-  sessions.set(token, user.id);
-  res.json({ token, user: publicUser(user) });
+  res.json(createSession(user));
+});
+
+app.post('/auth/register', (req, res) => {
+  const { username, email, password } = req.body ?? {};
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username ?? ''))
+    return res.status(400).json({ message: 'Логин: 3–20 символов, латиница, цифры, _' });
+  if (!/.+@.+\..+/.test(email ?? '')) return res.status(400).json({ message: 'Неверный email' });
+  if ((password ?? '').length < 6)
+    return res.status(400).json({ message: 'Пароль должен быть не короче 6 символов' });
+  if (users.some((u) => u.username === username))
+    return res.status(409).json({ message: 'Такой логин уже занят' });
+  const user = { id: users.length + 1, username, email, password, role: 'user' };
+  users.push(user);
+  res.status(201).json(createSession(user));
 });
 
 app.get('/auth/me', requireAuth, (req, res) => res.json(publicUser(req.user)));
@@ -290,6 +313,24 @@ app.get('/bookings', requireAuth, (req, res) => {
     .reverse();
   res.json(mine);
 });
+
+app.get('/admin/users', requireAuth, requireRole('admin'), (_req, res) =>
+  res.json(
+    users.map((u) => ({
+      ...publicUser(u),
+      bookings: [...bookings.values()].filter((b) => b.userId === u.id).length,
+    })),
+  ),
+);
+
+app.get('/admin/bookings', requireAuth, requireRole('admin'), (_req, res) =>
+  res.json(
+    [...bookings.values()].reverse().map(({ userId, ...booking }) => ({
+      ...booking,
+      username: users.find((u) => u.id === userId)?.username ?? '—',
+    })),
+  ),
+);
 
 app.get('/countries', (_req, res) => res.json(countries));
 

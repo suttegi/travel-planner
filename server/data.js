@@ -64,6 +64,6 @@ export const countries = [
 ];
 
 export const users = [
-  { id: 1, username: 'student', password: 'kbtu2026', email: 'student@kbtu.kz' },
-  { id: 2, username: 'admin', password: 'admin123', email: 'admin@kbtu.kz' },
+  { id: 1, username: 'student', password: 'kbtu2026', email: 'student@kbtu.kz', role: 'user' },
+  { id: 2, username: 'admin', password: 'admin123', email: 'admin@kbtu.kz', role: 'admin' },
 ];

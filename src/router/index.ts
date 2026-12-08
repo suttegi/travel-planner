@@ -5,6 +5,7 @@ import {
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
+import { message } from 'ant-design-vue';
 import { useAuthStore } from '@/stores/auth';
 
 import routes from './routes';
@@ -35,12 +36,18 @@ export default defineRouter(({ store /*, ssrContext */ }) => {
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   });
 
-  Router.beforeEach((to) => {
+  Router.beforeEach(async (to) => {
     const auth = useAuthStore(store);
+    if (auth.token && !auth.user) await auth.fetchMe();
+
+    if (to.meta.guestOnly && auth.isLoggedIn) return '/';
     if (to.meta.requiresAuth && !auth.isLoggedIn) {
       return { path: '/login', query: { redirect: to.fullPath } };
     }
-    if (to.path === '/login' && auth.isLoggedIn) return '/';
+    if (to.meta.roles && !auth.hasRole(to.meta.roles)) {
+      void message.error('Недостаточно прав для этой страницы');
+      return '/';
+    }
   });
 
   return Router;

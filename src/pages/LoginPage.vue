@@ -21,11 +21,14 @@
         Войти
       </a-button>
     </a-form>
+    <div class="switch">
+      Нет аккаунта? <router-link to="/register">Зарегистрироваться</router-link>
+    </div>
   </a-card>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
@@ -33,6 +36,8 @@ const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 const form = reactive({ username: '', password: '' });
+
+onMounted(() => (auth.error = null));
 
 const onSubmit = async () => {
   const ok = await auth.login(form.username, form.password);
@@ -45,5 +50,10 @@ const onSubmit = async () => {
 <style scoped>
 .mb {
   margin-bottom: 16px;
+}
+
+.switch {
+  margin-top: 16px;
+  text-align: center;
 }
 </style>

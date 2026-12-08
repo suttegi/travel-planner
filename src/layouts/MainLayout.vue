@@ -11,20 +11,30 @@
 
         <div class="spacer" />
 
-        <router-link v-if="!auth.isLoggedIn" to="/login">
-          <a-button type="text" size="large">
-            <template #icon><user-outlined /></template>
-            Войти
-          </a-button>
-        </router-link>
+        <a-space v-if="!auth.isLoggedIn">
+          <router-link to="/login">
+            <a-button type="text" size="large">
+              <template #icon><user-outlined /></template>
+              Войти
+            </a-button>
+          </router-link>
+          <router-link to="/register">
+            <a-button size="large">Регистрация</a-button>
+          </router-link>
+        </a-space>
 
         <a-dropdown v-else placement="bottomRight" :trigger="['click']">
           <a-button type="text" size="large">
             <template #icon><user-outlined /></template>
             {{ auth.user?.username ?? 'Профиль' }}
+            <a-tag v-if="auth.isAdmin" color="red" class="role">admin</a-tag>
           </a-button>
           <template #overlay>
             <a-menu @click="onMenu">
+              <a-menu-item v-if="auth.isAdmin" key="admin">
+                <template #icon><dashboard-outlined /></template>
+                Админ-панель
+              </a-menu-item>
               <a-menu-item key="tickets">
                 <template #icon><file-text-outlined /></template>
                 Мои билеты
@@ -46,18 +56,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
 const router = useRouter();
 
-onMounted(() => {
-  if (auth.token && !auth.user) void auth.fetchMe();
-});
-
 const onMenu = ({ key }: { key: string | number }) => {
+  if (key === 'admin') void router.push('/admin');
   if (key === 'tickets') void router.push('/my-tickets');
   if (key === 'logout') {
     auth.logout();
@@ -101,6 +107,10 @@ const onMenu = ({ key }: { key: string | number }) => {
   border-radius: 12px;
   background: var(--brand-light);
   font-size: 16px;
+}
+
+.role {
+  margin-left: 8px;
 }
 
 .spacer {

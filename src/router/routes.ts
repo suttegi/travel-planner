@@ -1,8 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router';
+import type { Role } from '@/types/auth';
 
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
+    guestOnly?: boolean;
+    roles?: Role[];
   }
 }
 
@@ -23,7 +26,21 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/MyTicketsPage.vue'),
         meta: { requiresAuth: true },
       },
-      { path: 'login', component: () => import('@/pages/LoginPage.vue') },
+      {
+        path: 'admin',
+        component: () => import('@/pages/AdminPage.vue'),
+        meta: { requiresAuth: true, roles: ['admin'] },
+      },
+      {
+        path: 'login',
+        component: () => import('@/pages/LoginPage.vue'),
+        meta: { guestOnly: true },
+      },
+      {
+        path: 'register',
+        component: () => import('@/pages/RegisterPage.vue'),
+        meta: { guestOnly: true },
+      },
       { path: ':catchAll(.*)*', component: () => import('@/pages/ErrorNotFound.vue') },
     ],
   },
