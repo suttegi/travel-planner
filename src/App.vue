@@ -16,7 +16,17 @@
 <script setup lang="ts">
 import ruRU from 'ant-design-vue/es/locale/ru_RU';
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context';
+import { watch } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import { SEARCH_FORM_KEY, useFlightStore } from '@/store/flight';
+
+const flight = useFlightStore();
+
+watch(
+  () => flight.searchForm,
+  (form) => localStorage.setItem(SEARCH_FORM_KEY, JSON.stringify(form)),
+  { deep: true },
+);
 
 const cachedViews = ['HomeView', 'SearchResultsView'];
 

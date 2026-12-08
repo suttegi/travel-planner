@@ -76,17 +76,36 @@ const createPassenger = (type: PassengerType): Passenger => ({
   gender: 'male',
 });
 
+export const SEARCH_FORM_KEY = 'searchForm';
+
+const defaultSearchForm = (): SearchForm => ({
+  from: { code: null, name: null, country: 'KZ' },
+  to: { code: null, name: null, country: 'KZ' },
+  date: null,
+  returnDate: null,
+  isRoundTrip: true,
+  passengers: { adt: 1, chd: 0, inf: 0 },
+  cabin: 'economy',
+});
+
+const loadSearchForm = (): SearchForm => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SEARCH_FORM_KEY) ?? 'null') as SearchForm | null;
+    if (!saved) return defaultSearchForm();
+    const today = new Date().toISOString().slice(0, 10);
+    if (saved.date && saved.date < today) {
+      saved.date = null;
+      saved.returnDate = null;
+    }
+    return { ...defaultSearchForm(), ...saved };
+  } catch {
+    return defaultSearchForm();
+  }
+};
+
 export const useFlightStore = defineStore('flight', {
   state: (): FlightState => ({
-    searchForm: {
-      from: { code: null, name: null, country: 'KZ' },
-      to: { code: null, name: null, country: 'KZ' },
-      date: null,
-      returnDate: null,
-      isRoundTrip: true,
-      passengers: { adt: 1, chd: 0, inf: 0 },
-      cabin: 'economy',
-    },
+    searchForm: loadSearchForm(),
     searchResult: [],
     selectedFlight: null,
     fares: [],

@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -133,6 +133,13 @@ const rangeDates = computed({
   },
   set: (val) => store.setDates(val?.[0] ?? null, val?.[1] ?? null),
 });
+
+watch(
+  () => store.searchForm.isRoundTrip,
+  (isRoundTrip) => {
+    if (!isRoundTrip) store.searchForm.returnDate = null;
+  },
+);
 
 const oneWayDate = computed({
   get: () => store.searchForm.date ?? undefined,
