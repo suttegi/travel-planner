@@ -37,19 +37,28 @@
       </div>
     </a-flex>
 
-    <flight-details-modal v-model="showDetails" :flight="detailsFlight" @select="selectFlight" />
+    <flight-details-modal
+      v-if="detailsFlight"
+      v-model="showDetails"
+      :flight="detailsFlight"
+      @select="selectFlight"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onDeactivated, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useFlightStore } from '@/store/flight';
 import type { Flight } from '@/types/flight';
 import SearchForm from '@/components/flight/SearchForm.vue';
-import FilterSidebar from '@/components/flight/FilterSidebar.vue';
 import FlightItem from '@/components/flight/FlightItem.vue';
-import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';
+import { lazy } from '@/components/lazy';
+
+defineOptions({ name: 'SearchResultsView' });
+
+const FilterSidebar = lazy(() => import('@/components/flight/FilterSidebar.vue'));
+const FlightDetailsModal = lazy(() => import('@/components/flight/FlightDetailsModal.vue'));
 
 const store = useFlightStore();
 const router = useRouter();
@@ -61,6 +70,8 @@ const openDetails = (flight: Flight) => {
   detailsFlight.value = flight;
   showDetails.value = true;
 };
+
+onDeactivated(() => (showDetails.value = false));
 
 const selectFlight = (flight: Flight) => {
   store.selectFlight(flight);

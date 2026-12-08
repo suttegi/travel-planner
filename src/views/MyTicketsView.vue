@@ -40,9 +40,10 @@
     </div>
 
     <flight-details-modal
+      v-if="detailsBooking"
       v-model="showDetails"
-      :flight="detailsBooking?.flight ?? null"
-      :passengers="detailsBooking?.passengers ?? []"
+      :flight="detailsBooking.flight"
+      :passengers="detailsBooking.passengers"
       hide-price
     />
   </div>
@@ -54,7 +55,9 @@ import dayjs from 'dayjs';
 import { useFlightStore } from '@/store/flight';
 import type { Booking } from '@/types/flight';
 import FlightItem from '@/components/flight/FlightItem.vue';
-import FlightDetailsModal from '@/components/flight/FlightDetailsModal.vue';
+import { lazy } from '@/components/lazy';
+
+const FlightDetailsModal = lazy(() => import('@/components/flight/FlightDetailsModal.vue'));
 
 const store = useFlightStore();
 const showDetails = ref(false);

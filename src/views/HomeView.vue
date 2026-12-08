@@ -10,4 +10,6 @@
 
 <script setup lang="ts">
 import SearchForm from '@/components/flight/SearchForm.vue';
+
+defineOptions({ name: 'HomeView' });
 </script>
